@@ -15,6 +15,8 @@ Checks completed locally on December 2, 2026:
   **0.49236278** (first 50 updates) to **0.00544168** (last 50). Its checkpoint roundtrip was exact,
   and four finite samples completed all 1,000 reverse steps. This is not baseline training.
 - Plot tests verify PNG/PDF export and reject comparisons with different real reference images.
+- Two additional extraction tests verify the explicit DSMLP download helper rejects changed
+  image content and unsafe paths, while extracting only the expected Histopathology collection.
 
 The actual local test interpreter was Python 3.11.7 (`D:\apps\anaconda\python.exe`), with torch
 2.5.1+cpu. Additional testing packages were installed into ignored `.localdeps/`, not the global

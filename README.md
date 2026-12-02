@@ -27,10 +27,17 @@ version compatible with torch. Check existing imports first. Install only missin
 use the [official matching PyTorch/torchvision instructions](https://pytorch.org/get-started/previous-versions/)
 if torchvision is absent. Do not upgrade the container's CUDA/torch stack blindly.
 
-Upload the **existing** local `data/histopathology/` directory to the same path on DSMLP.
+Upload the **existing** local `data/histopathology/` directory to the same path on DSMLP,
+or explicitly download and extract the collection inside the GPU container:
+
+```bash
+python -m histoddpm.download_data
+```
+
 It contains 5,179 original 256-pixel RGB PNGs, approximately 504 MiB. Images and the multi-category
 archive are deliberately excluded from Git. The inspected hash manifest is included in Git.
-There is no dataset download hook in this project.
+The download helper extracts only Histopathology, verifies every image against that manifest,
+and reuses already verified images. The training loader itself never downloads data.
 
 ```bash
 python -m histoddpm.data --verify
