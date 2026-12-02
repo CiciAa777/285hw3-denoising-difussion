@@ -1,0 +1,165 @@
+# Histopathology DDPM (ECE285)
+
+A scratch-built, unconditional DDPM following [Ho et al. (2020)](https://arxiv.org/abs/2006.11239).
+The experiment roadmap is in [plan.md](plan.md). Full baseline training has **not** been started.
+
+The baseline uses 64-pixel RGB images, channels `[64,128,128,256]`, two residual blocks per level,
+time embeddings, bottleneck attention, a 1,000-step linear schedule, epsilon-MSE, Adam at `2e-4`,
+effective batch 32, EMA `0.999`, and a 10,000-update budget. Settings are explicit in
+[configs/baseline_64.json](configs/baseline_64.json).
+
+## 1. Prepare DSMLP
+
+Use the assigned `ghcr.io/ucsd-ets/scipy-ml-notebook:2025.1-stable` session (8 CPUs, 16 GB RAM,
+one medium GPU). From a terminal:
+
+```bash
+git clone https://github.com/CiciAa777/285hw3-denoising-difussion.git
+cd 285hw3-denoising-difussion
+nvidia-smi
+python -c "import torch; print(torch.__version__, torch.version.cuda, torch.cuda.is_available())"
+```
+
+Run commands from the repository root; installation of this package is not required.
+Reuse the container's torch installation. The core training path needs torch >= 2.3, NumPy,
+Pillow, Matplotlib and tqdm. Evaluation additionally needs PyTorch-Ignite, SciPy and a torchvision
+version compatible with torch. Check existing imports first. Install only missing packages, and
+use the [official matching PyTorch/torchvision instructions](https://pytorch.org/get-started/previous-versions/)
+if torchvision is absent. Do not upgrade the container's CUDA/torch stack blindly.
+
+Upload the **existing** local `data/histopathology/` directory to the same path on DSMLP.
+It contains 5,179 original 256-pixel RGB PNGs, approximately 504 MiB. Images and the multi-category
+archive are deliberately excluded from Git. The inspected hash manifest is included in Git.
+There is no dataset download hook in this project.
+
+```bash
+python -m histoddpm.data --verify
+python -m unittest discover -s tests -v
+python -m histoddpm.preflight --output runs/preflight.json
+```
+
+The first command verifies image hashes and creates/reuses `data/splits.json` (4,143 train,
+518 validation, 518 test; seed 42). An incompatible existing split is rejected. The preflight
+uses synthetic tensors for a few optimizer updates and a four-image full DDPM chain; it writes
+timing/VRAM measurements and does not save a baseline model. GPU execution must be checked here;
+the local machine was used for CPU verification only.
+
+If memory is insufficient, change `microbatch` and `accumulation` in the configuration **before
+creating the run**, keeping their product 32 (for example, 8 and 4). Preserve the same microbatch
+and sample batch sizes across comparisons. Resuming a run with a changed configuration is rejected.
+
+Optional repeat of the small Stage-1 diagnostic:
+
+```bash
+python -m histoddpm.diagnose --device cuda --output runs/diagnostic_dsmlp
+```
+
+This is a separate 16-pixel, 16-image, 200-update diagnostic; its grid is not a baseline result.
+
+## 2. Start the baseline when ready
+
+Choose a DSMLP directory that persists between sessions for `runs/`. Start with the 2k pilot:
+
+```bash
+python -m histoddpm.train --output runs/baseline_64 --max-updates 2000
+```
+
+Inspect `losses.csv`, `training_summary.json`, and a pilot sample grid before continuing.
+Resume into the same run directory:
+
+```bash
+python -m histoddpm.train --output runs/baseline_64 \
+  --resume runs/baseline_64/checkpoints/latest.pt
+```
+
+Default target: 10,000 updates. `--max-updates` is an early-stop limit, not a configuration change.
+Ctrl+C / termination requests finish the current optimizer update and save `latest.pt`.
+For forcibly killed sessions, resume the latest completed checkpoint. Model/optimizer/EMA/scaler,
+training RNG and consumed minibatch index are saved. Prefetch does not change the resumed order.
+Exact CPU resume is tested; CUDA numerical reproducibility depends on the server libraries/kernels.
+Load only your own trusted training checkpoints.
+
+Outputs include `config.json`, `environment.json`, raw/EMA validation loss records,
+`checkpoints/step_002000.pt`, `step_005000.pt`, `step_010000.pt`, and `latest.pt`.
+Validation uses fixed timestep-quartile/noise draws and never consumes the training RNG.
+Only successful optimizer updates advance EMA or the completed-update counter.
+
+## 3. Generate and evaluate
+
+After the checkpoint exists, generate the pilot or final reference images:
+
+```bash
+python -m histoddpm.sample --checkpoint runs/baseline_64/checkpoints/step_002000.pt \
+  --output runs/baseline_64/generated_002000 --count 1000
+python -m histoddpm.evaluate --generated runs/baseline_64/generated_002000 \
+  --output runs/baseline_64/scores_002000.json
+```
+
+Repeat for 5k/10k using different directories/score filenames. Sampling uses EMA and all 1,000
+reverse steps. Output is individually numbered PNGs, a predetermined first-16 grid, and a manifest
+with seeds, hashes, checkpoint/configuration identity and elapsed time. Batch size is part of the
+random-stream protocol; keep it fixed when comparing checkpoints. No pretrained Inception weights
+are needed to train; evaluation may download its ImageNet Inception weights on first use.
+
+Metrics follow the [assigned Ignite tutorial](https://pytorch-ignite.ai/blog/gan-evaluation-with-fid-and-is/)
+with explicit features: **2048-D pooled torchvision Inception-v3 features for FID**, softmax
+probabilities for IS. Real reference images always come from unchanged originals. Both real and fake
+images receive the pretrained weights' resize-342 / center-crop-299 / ImageNet normalization transform.
+This is torchvision feature FID, not interchangeable with TTUR/clean-fid or Ignite's classifier-output
+default. FID compares 518 real images with the first 518 generated images. IS uses all 1,000 and
+reports aggregate plus ten groups of 100. Real features are cached by image content and protocol.
+Cached features, warnings, version/weight identity and actual counts are recorded with the scores.
+
+Use validation scores throughout development. After model selection is frozen, generate a separate
+final set with `--seed 2028`, then explicitly select the test reference:
+
+```bash
+python -m histoddpm.evaluate --generated runs/baseline_64/generated_final \
+  --split test --final-evaluation --output runs/baseline_64/scores_test.json
+```
+
+The 518-image reference yields a rank-deficient 2048-D covariance and noisy FID. IS uses ImageNet
+classes. Interpret scores with image examples; neither metric establishes clinical validity.
+
+## 4. Controlled experiments and report-ready figures
+
+Compare 2k/5k/10k before adding training. Write the bounded learning-rate and optional resolution configs:
+
+```bash
+python -m histoddpm.experiments
+```
+
+Screen `configs/experiments/lr_1e-4.json` for 2k updates in a **new** run, holding other settings fixed:
+
+```bash
+python -m histoddpm.train --config configs/experiments/lr_1e-4.json \
+  --output runs/lr_1e-4 --max-updates 2000
+```
+
+The baseline's 2k checkpoint is the `2e-4` reference. A `4e-4` screening run is optional. Promote at
+most one promising alternative to 10k by resuming it. For the optional 128-pixel comparison, regenerate
+configs with `--resolution-learning-rate <chosen-rate>` in a new config directory if values differ.
+`resolution_128.json` retains the same network widths/blocks, batch 32 and update budget; only spatial
+resolution and the memory-driven microbatch/accumulation change. Compare to a 64-pixel model at the
+same chosen learning rate. Record time/VRAM; equal image exposure does not imply equal compute.
+
+```bash
+python -m histoddpm.analyze --run runs/baseline_64 --output report_assets/baseline
+python -m histoddpm.analyze --scores runs/baseline_64/scores_002000.json \
+  runs/baseline_64/scores_005000.json runs/baseline_64/scores_010000.json \
+  --output report_assets/progression
+```
+
+Comparison tools reject mismatched reference images, feature protocols, sampling seeds, counts or
+sampler settings. They export CSV tables, metric curves and aligned grids; loss figures preserve raw
+values and label smoothing. The requested deliverable is these results plus concise analysis notes,
+not an automatically written report. Baseline training and optional experiments are never launched
+by the plotting/configuration tools.
+
+## Implementation map
+
+`data.py`: split and transform pipeline; `unet.py`: time-conditioned residual model;
+`diffusion.py`: noising, epsilon loss and posterior sampler; `train.py` / `checkpoint.py`: training,
+EMA and resume; `sample.py` / `evaluate.py`: generation and Ignite metrics;
+`preflight.py` / `diagnose.py`: readiness checks; `experiments.py` / `analyze.py`: experiment assets.
+See [validation/README.md](validation/README.md) for the recorded local checks and remaining GPU checks.

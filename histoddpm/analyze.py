@@ -1,0 +1,94 @@
+"""Export loss curves and controlled-comparison tables/panels; no report text is generated."""
+import argparse
+import csv
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+from PIL import Image
+
+from .common import read_json, write_json
+
+
+def loss_curves(run, output):
+    with (Path(run)/"losses.csv").open(newline="", encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    if not rows:
+        raise ValueError("No loss observations")
+    output = Path(output); output.mkdir(parents=True, exist_ok=True)
+    x = np.array([int(row["update"]) for row in rows])
+    y = np.array([float(row["train_mse"]) for row in rows])
+    fig, ax = plt.subplots(figsize=(6.2, 3.5), layout="constrained")
+    ax.plot(x, y, alpha=0.25, color="steelblue", linewidth=0.6, label="Raw training MSE")
+    window = min(100, len(y))
+    ax.plot(x[window-1:], np.convolve(y, np.ones(window)/window, mode="valid"),
+            label=f"Training, {window}-update mean", color="steelblue")
+    valid = [row for row in rows if row.get("ema_validation_mse")]
+    if valid:
+        ax.plot([int(row["update"]) for row in valid],
+                [float(row["ema_validation_mse"]) for row in valid], "o-", label="EMA validation MSE")
+    ax.set(xlabel="Optimizer updates", ylabel="Noise-prediction MSE")
+    ax.legend(fontsize=8)
+    for suffix in ("png", "pdf"):
+        fig.savefig(output/f"loss_curves.{suffix}", dpi=200)
+    plt.close(fig)
+
+
+def comparisons(score_files, output):
+    results = [read_json(path) for path in score_files]
+    if not results:
+        raise ValueError("Provide at least one score file")
+    # Check comparisons really share the reference and metric protocol.
+    for result in results[1:]:
+        for key in ("protocol", "real_cache_key", "split", "fid_real_count", "fid_fake_count", "is_count",
+                    "sample_seed", "sample_batch_size", "sampling_steps", "is_splits"):
+            if result[key] != results[0][key]:
+                raise ValueError(f"Incompatible comparison: {key} differs")
+    output = Path(output); output.mkdir(parents=True, exist_ok=True)
+    fields = ["update", "image_size", "learning_rate", "fid", "inception_score", "is_split_mean",
+              "is_split_std", "fid_real_count", "fid_fake_count", "is_count", "split", "sampling_seconds"]
+    with (output/"comparison.csv").open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows({key: row[key] for key in fields} for row in results)
+    fig, axes = plt.subplots(1, 2, figsize=(7, 3), layout="constrained")
+    settings = sorted({(row["image_size"], row["learning_rate"]) for row in results})
+    for size, rate in settings:
+        group = sorted((r for r in results if (r["image_size"], r["learning_rate"]) == (size, rate)),
+                       key=lambda r: r["update"])
+        for ax, metric, ylabel in zip(axes, ("fid", "inception_score"), ("FID (lower is better)", "IS (higher is better)")):
+            ax.plot([r["update"] for r in group], [r[metric] for r in group], "o-", label=f"{size}px, lr={rate:g}")
+            ax.set(xlabel="Optimizer updates", ylabel=ylabel)
+            ax.legend(fontsize=7)
+    for suffix in ("png", "pdf"):
+        fig.savefig(output/f"quality_vs_updates.{suffix}", dpi=200)
+    plt.close(fig)
+    fig, axes = plt.subplots(1, len(results), figsize=(4*len(results), 4), squeeze=False, layout="constrained")
+    for ax, result in zip(axes[0], results):
+        with Image.open(Path(result["generated_directory"])/"grid.png") as image:
+            ax.imshow(image, interpolation="nearest")
+        ax.set_title(f"{result['update']} updates, {result['image_size']}px\nlr={result['learning_rate']:g}")
+        ax.axis("off")
+    fig.savefig(output/"sample_comparison.png", dpi=200)
+    plt.close(fig)
+    write_json(output/"sources.json", {"score_files": [str(Path(p).resolve()) for p in score_files]})
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--run", help="Run directory containing losses.csv")
+    parser.add_argument("--scores", nargs="*", help="Comparable evaluation JSON files")
+    parser.add_argument("--output", default="report_assets")
+    args = parser.parse_args()
+    if not args.run and not args.scores:
+        parser.error("Supply --run and/or --scores")
+    if args.run:
+        loss_curves(args.run, args.output)
+    if args.scores:
+        comparisons(args.scores, args.output)
+
+
+if __name__ == "__main__":
+    main()

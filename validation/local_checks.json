@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-02",
+  "test_command": "python -m unittest discover -s tests -v",
+  "test_count": 20,
+  "all_passed": true,
+  "baseline_parameters": 13045443,
+  "baseline_training_started": false,
+  "dsmlp_gpu_preflight_completed": false,
+  "diagnostic": {
+    "kind": "tiny fixed-bank diagnostic, not baseline training",
+    "updates": 200,
+    "images": 16,
+    "image_size": 16,
+    "first_50_mean": 0.4923627796769142,
+    "last_50_mean": 0.005441678706556558,
+    "checkpoint_roundtrip_exact": true,
+    "sample_count": 4,
+    "sampling_steps": 1000,
+    "finite_samples": true,
+    "elapsed_seconds": 14.193930099951103
+  },
+  "test_environment": {
+    "python": "3.11.7 | packaged by Anaconda, Inc. | (main, Dec 15 2023, 18:05:47) [MSC v.1916 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "packages": {
+      "torch": "2.5.1",
+      "torchvision": "0.20.1+cpu",
+      "pytorch-ignite": "0.5.5",
+      "numpy": "1.26.4",
+      "Pillow": "10.2.0",
+      "scipy": "1.14.1",
+      "matplotlib": "3.10.0"
+    },
+    "cuda_build": null,
+    "cudnn": null,
+    "gpu": null,
+    "git_commit": null
+  }
+}

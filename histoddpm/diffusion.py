@@ -1,0 +1,75 @@
+"""DDPM forward process, epsilon objective, and full ancestral posterior sampler."""
+from __future__ import annotations
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+
+class GaussianDiffusion(nn.Module):
+    def __init__(self, timesteps=1000, beta_start=1e-4, beta_end=0.02):
+        super().__init__()
+        if timesteps < 2 or not 0 < beta_start <= beta_end < 1:
+            raise ValueError("Invalid diffusion schedule")
+        self.timesteps = timesteps
+        beta = torch.linspace(beta_start, beta_end, timesteps, dtype=torch.float64)
+        alpha = 1-beta
+        cumulative = alpha.cumprod(0)
+        previous = torch.cat([torch.ones(1, dtype=torch.float64), cumulative[:-1]])
+        buffers = {"betas": beta, "alpha_bar": cumulative,
+                   "sqrt_alpha_bar": cumulative.sqrt(), "sqrt_one_minus_alpha_bar": (1-cumulative).sqrt(),
+                   "posterior_variance": beta*(1-previous)/(1-cumulative),
+                   "posterior_x0": beta*previous.sqrt()/(1-cumulative),
+                   "posterior_xt": alpha.sqrt()*(1-previous)/(1-cumulative)}
+        for name, value in buffers.items():
+            self.register_buffer(name, value.float())
+
+    @staticmethod
+    def extract(buffer, timesteps, x):
+        return buffer.gather(0, timesteps).reshape(-1, *([1]*(x.ndim-1)))
+
+    def q_sample(self, clean, timesteps, noise):
+        return (self.extract(self.sqrt_alpha_bar, timesteps, clean)*clean +
+                self.extract(self.sqrt_one_minus_alpha_bar, timesteps, clean)*noise)
+
+    def predict_x0(self, noisy, timesteps, predicted_noise):
+        return ((noisy-self.extract(self.sqrt_one_minus_alpha_bar, timesteps, noisy)*predicted_noise)
+                / self.extract(self.sqrt_alpha_bar, timesteps, noisy))
+
+    def loss(self, model, clean, timesteps=None, noise=None):
+        if timesteps is None:
+            timesteps = torch.randint(self.timesteps, (len(clean),), device=clean.device)
+        if noise is None:
+            noise = torch.randn_like(clean)
+        prediction = model(self.q_sample(clean, timesteps, noise), timesteps)
+        return F.mse_loss(prediction.float(), noise.float())
+
+    def posterior(self, noisy, timesteps, predicted_noise):
+        clean = self.predict_x0(noisy, timesteps, predicted_noise).clamp(-1, 1)
+        mean = (self.extract(self.posterior_x0, timesteps, noisy)*clean +
+                self.extract(self.posterior_xt, timesteps, noisy)*noisy)
+        return mean, self.extract(self.posterior_variance, timesteps, noisy)
+
+    def p_sample(self, model, noisy, timesteps, noise):
+        mean, variance = self.posterior(noisy, timesteps, model(noisy, timesteps))
+        mask = (timesteps != 0).reshape(-1, 1, 1, 1)
+        return mean + mask*variance.sqrt()*noise
+
+    @torch.inference_mode()
+    def sample(self, model, count, image_size, device, seed, progress=False):
+        generator = torch.Generator(device=device).manual_seed(seed)
+        x = torch.randn((count, 3, image_size, image_size), device=device, generator=generator)
+        indices = range(self.timesteps-1, -1, -1)
+        if progress:
+            from tqdm.auto import tqdm
+            indices = tqdm(indices, desc="Reverse diffusion", leave=False)
+        previous_mode = model.training
+        model.eval()
+        try:
+            for index in indices:
+                t = torch.full((count,), index, device=device, dtype=torch.long)
+                noise = torch.randn(x.shape, device=device, generator=generator) if index else torch.zeros_like(x)
+                x = self.p_sample(model, x, t, noise)
+            return x.clamp(-1, 1)
+        finally:
+            model.train(previous_mode)

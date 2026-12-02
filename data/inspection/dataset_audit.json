@@ -1,0 +1,28 @@
+{
+  "source": "rushilprajapati/data-final",
+  "archive_subdirectory": "data/Histopathology/",
+  "local_directory": "data/histopathology/",
+  "inspection_date": "2026-12-02",
+  "file_count": 5179,
+  "decoded_count": 5179,
+  "total_image_bytes": 527968015,
+  "formats": {
+    "PNG": 5179
+  },
+  "modes": {
+    "RGB": 5179
+  },
+  "dimensions": {
+    "256x256": 5179
+  },
+  "decode_failures": [],
+  "unique_file_hashes": 5179,
+  "duplicate_file_groups": 0,
+  "duplicate_file_excess": 0,
+  "unique_rgb_hashes": 5179,
+  "duplicate_rgb_groups": 0,
+  "duplicate_rgb_excess": 0,
+  "duplicate_file_examples": [],
+  "duplicate_rgb_examples": [],
+  "elapsed_seconds": 28.5
+}

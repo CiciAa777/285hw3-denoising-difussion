@@ -1,0 +1,10 @@
+# Reuse DSMLP's compatible torch / torchvision pair; do not blindly upgrade them.
+torch>=2.3
+numpy>=1.24
+Pillow>=10
+matplotlib>=3.7
+tqdm>=4.65
+# Only the evaluation CLI needs these:
+torchvision>=0.18
+pytorch-ignite>=0.5
+scipy>=1.10

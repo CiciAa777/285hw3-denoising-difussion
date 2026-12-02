@@ -1,0 +1,73 @@
+import unittest
+
+import torch
+from torch import nn
+
+from histoddpm.diffusion import GaussianDiffusion
+
+
+class ZeroNoise(nn.Module):
+    def forward(self, x, timesteps):
+        return torch.zeros_like(x)
+
+
+class DiffusionTests(unittest.TestCase):
+    def setUp(self):
+        torch.manual_seed(11)
+        self.diffusion = GaussianDiffusion()
+
+    def test_schedule_and_forward_noise_moments(self):
+        d = self.diffusion
+        self.assertEqual(d.timesteps, 1000)
+        self.assertTrue(torch.all(d.betas[1:] >= d.betas[:-1]))
+        self.assertTrue(torch.all(d.alpha_bar[1:] < d.alpha_bar[:-1]))
+        self.assertLess(float(d.alpha_bar[-1]), 1e-4)
+        clean = torch.full((20000, 1, 1, 1), 0.4)
+        timesteps = torch.full((20000,), 499, dtype=torch.long)
+        noisy = d.q_sample(clean, timesteps, torch.randn_like(clean))
+        expected_mean = float(d.sqrt_alpha_bar[499])*0.4
+        self.assertAlmostEqual(float(noisy.mean()), expected_mean, delta=0.02)
+        self.assertAlmostEqual(float(noisy.var()), float(1-d.alpha_bar[499]), delta=0.03)
+
+    def test_oracle_reconstruction_and_posterior(self):
+        d = self.diffusion
+        clean = torch.rand(3, 3, 4, 4)*1.6-0.8
+        noise = torch.randn_like(clean)
+        t = torch.tensor([0, 499, 999])
+        noisy = d.q_sample(clean, t, noise)
+        torch.testing.assert_close(d.predict_x0(noisy, t, noise), clean, atol=3e-5, rtol=3e-5)
+        mean, variance = d.posterior(noisy, t, noise)
+        torch.testing.assert_close(mean[0], clean[0], atol=1e-6, rtol=1e-6)
+        self.assertEqual(float(variance[0]), 0)
+        self.assertTrue(torch.all(variance[1:] > 0))
+        # Independent closed-form coefficients at an interior step.
+        beta = torch.linspace(1e-4, 0.02, 1000, dtype=torch.float64)
+        alpha = 1-beta
+        bars = alpha.cumprod(0)
+        k = 499
+        expected = beta[k]*bars[k-1].sqrt()/(1-bars[k])*clean[1]
+        expected += alpha[k].sqrt()*(1-bars[k-1])/(1-bars[k])*noisy[1]
+        torch.testing.assert_close(mean[1], expected, atol=1e-6, rtol=1e-6)
+
+    def test_final_reverse_step_does_not_add_noise(self):
+        x = torch.randn(2, 3, 4, 4)
+        t = torch.zeros(2, dtype=torch.long)
+        a = self.diffusion.p_sample(ZeroNoise(), x, t, torch.ones_like(x)*1e6)
+        b = self.diffusion.p_sample(ZeroNoise(), x, t, torch.zeros_like(x))
+        torch.testing.assert_close(a, b, rtol=0, atol=0)
+
+    def test_full_chain_seed_and_mode_restore(self):
+        model = ZeroNoise().train()
+        initial = torch.get_rng_state().clone()
+        a = self.diffusion.sample(model, 2, 4, torch.device("cpu"), 123)
+        b = self.diffusion.sample(model, 2, 4, torch.device("cpu"), 123)
+        c = self.diffusion.sample(model, 2, 4, torch.device("cpu"), 124)
+        torch.testing.assert_close(a, b, rtol=0, atol=0)
+        self.assertFalse(torch.equal(a, c))
+        self.assertTrue(model.training)
+        self.assertTrue(torch.isfinite(a).all())
+        self.assertTrue(torch.equal(initial, torch.get_rng_state()))
+
+
+if __name__ == "__main__":
+    unittest.main()
