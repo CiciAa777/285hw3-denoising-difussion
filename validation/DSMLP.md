@@ -306,3 +306,6 @@ kubectl get pod xix015-hw3-stage3e
 cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/status.json
 tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/small_32/losses.csv
 ```
+
+
+**3F completed at 13:54 PST on December 3.** Dropout 0/0.1/0.2 FID is **142.58 / 147.13 / 146.11**, IS **3.3184 / 3.2466 / 3.3093**. All native grids reviewed. Retain 0.1 under the predeclared small-difference rule; explicitly record 0 as nominal winner (3.09% FID gain). See [full results](stage3f_results.md), [CSV](stage3f_results.csv), and [selection](stage3f_selection.json). Both alternatives completed 10k training and 1,000-image validation evaluation; no failed trials or test metrics. Next: 3G with the complete selected configuration.
