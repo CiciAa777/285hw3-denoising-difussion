@@ -117,6 +117,8 @@ This is torchvision feature FID, not interchangeable with TTUR/clean-fid or Igni
 default. FID compares 518 real images with the first 518 generated images. IS uses all 1,000 and
 reports aggregate plus ten groups of 100. Real features are cached by image content and protocol.
 Cached features, warnings, version/weight identity and actual counts are recorded with the scores.
+The evaluation CLI bounds CPU work to four threads (`--cpu-threads`), avoiding the host's larger
+core count inside the eight-CPU DSMLP allocation. Sampling uses the checkpoint's `cpu_threads` setting.
 
 Use validation scores throughout development. After model selection is frozen, generate a separate
 final set with `--seed 2028`, then explicitly select the test reference:

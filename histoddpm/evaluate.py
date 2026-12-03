@@ -164,8 +164,13 @@ def main():
     parser.add_argument("--cache", default="runs/feature_cache")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--cpu-threads", type=int, default=4,
+                        help="Bound CPU work to the DSMLP allocation rather than host core count")
     parser.add_argument("--final-evaluation", action="store_true")
     args = parser.parse_args()
+    if args.cpu_threads < 1:
+        parser.error("--cpu-threads must be positive")
+    torch.set_num_threads(args.cpu_threads)
     print(evaluate(args.generated, args.data_root, args.splits, args.split, args.output,
                    args.cache, choose_device(args.device), args.batch_size, args.final_evaluation))
 

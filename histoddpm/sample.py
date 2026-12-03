@@ -19,6 +19,8 @@ def generate(checkpoint_path, output, count=1000, batch_size=16, seed=2027, devi
     output.mkdir(parents=True, exist_ok=True)
     checkpoint = load_checkpoint(checkpoint_path)
     config = checkpoint["config"]
+    import torch
+    torch.set_num_threads(config.get("cpu_threads", 4))
     model = build_model(config).to(device)
     model.load_state_dict(checkpoint["ema"])
     model.eval()
@@ -34,7 +36,6 @@ def generate(checkpoint_path, output, count=1000, batch_size=16, seed=2027, devi
                             "sha256": file_hash(output/name)})
             if len(preview) < 16:
                 preview.append(image)
-    import torch
     save_grid(torch.stack(preview), output/"grid.png")
     result = {"checkpoint_sha256": file_hash(checkpoint_path), "checkpoint_step": checkpoint["step"],
               "split_sha256": checkpoint["split_sha256"], "image_size": config["image_size"],
