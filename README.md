@@ -214,6 +214,29 @@ preview, 10k total updates and 1,000-image validation evaluation. Outputs and ph
 are under `runs/stage3/3F/`, with compact checkpoints. Optional `--include-cosine-03` is
 valid only for a selected cosine schedule. The worker stops before 3G/test evaluation.
 
+After completing 3F's metric and native-grid review, run the diffusion-length study:
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 python -u -m histoddpm.timesteps_study
+```
+
+The worker requires completed `runs/stage3/best_after_3F.json`. It reuses that T=1000
+control and trains fresh T=250 and T=500 models sequentially, each through a 2k stability
+preview to 10k total updates / 320,000 image presentations. All other selected settings
+stay fixed. Schedules rediscretize the finite 1000-step log cumulative-alpha curve;
+terminal SNR and common noise levels match. Network time is `(t+1)*1000/T-1`, mapping
+T=250 to indices 3,7,...,999 and T=500 to 1,3,...,999. The legacy 1000-step model is exact.
+This follows the aggregation principle in the [authors' timestep-respacing code](https://github.com/openai/improved-diffusion/blob/main/improved_diffusion/respace.py);
+each alternative here is trained separately and uses its own full ancestral chain.
+
+Outputs under `runs/stage3/3G/` include schedule/SNR checks, configs, preflight and GPU
+identity, compact checkpoints, losses/curves, 1,000-image validation evaluations,
+native grids and quality/cost comparisons. Sample count, seed, batch and real-reference
+preprocessing stay fixed; different chain lengths necessarily use different random streams.
+The worker stops for visual review before 3H or test evaluation. Offline comparisons
+can use `python -m histoddpm.analyze --scores <score-files> --output <folder> --varying-factor timesteps`;
+only the full-chain-length equality check is relaxed, with other protocol guards retained.
+
 Compare 2k/5k/10k before adding training. Write the bounded learning-rate and optional resolution configs:
 
 ```bash

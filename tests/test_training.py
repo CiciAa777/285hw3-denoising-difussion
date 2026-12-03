@@ -68,6 +68,17 @@ class TrainingTests(unittest.TestCase):
         self.assertEqual(a, b)
         self.assertTrue(torch.equal(before, torch.get_rng_state()))
 
+    def test_rediscretized_schedule_survives_training_checkpoint_and_sampling(self):
+        config = {**self.config, "timesteps": 10, "reference_timesteps": 20}
+        run = self.root/"short_diffusion"
+        train(config, self.images, self.splits, run, "cpu", stop_after=3, quiet=True)
+        checkpoint = run/"checkpoints/latest.pt"
+        restored = load_checkpoint(checkpoint)
+        self.assertEqual(restored["config"], config)
+        result = generate(checkpoint, self.root/"short_samples", count=2, batch_size=2, seed=2027, device="cpu")
+        self.assertEqual(result["timesteps"], 10)
+        self.assertEqual(result["configuration"]["reference_timesteps"], 20)
+
     def test_ema_weighted_update(self):
         model = torch.nn.Linear(2, 1)
         ema = EMA(model, 0.5)

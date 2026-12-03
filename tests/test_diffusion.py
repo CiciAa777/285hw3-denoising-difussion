@@ -54,6 +54,35 @@ class DiffusionTests(unittest.TestCase):
         self.assertAlmostEqual(float(noisy.mean()), expected_mean, delta=0.02)
         self.assertAlmostEqual(float(noisy.var()), float(1-d.alpha_bar[499]), delta=0.03)
 
+    def test_rediscretization_preserves_noise_curve_and_time_conditioning(self):
+        for schedule in ("linear", "cosine"):
+            reference = GaussianDiffusion(noise_schedule=schedule)
+            exact = GaussianDiffusion(noise_schedule=schedule, reference_timesteps=1000)
+            for name, value in reference.named_buffers():
+                self.assertTrue(torch.equal(value, dict(exact.named_buffers())[name]))
+            for steps in (250, 500):
+                d = GaussianDiffusion(timesteps=steps, noise_schedule=schedule, reference_timesteps=1000)
+                indices = torch.arange(1000//steps-1, 1000, 1000//steps)
+                torch.testing.assert_close(d.alpha_bar, reference.alpha_bar[indices], rtol=1e-6, atol=1e-10)
+                self.assertTrue(torch.all((d.betas > 0) & (d.betas < 1)))
+                torch.testing.assert_close(d.model_timesteps(torch.arange(steps)), indices.float())
+                self.assertAlmostEqual(float(d.alpha_bar[-1]), float(reference.alpha_bar[-1]), delta=1e-10)
+                self.assertTrue(torch.isfinite(d.sample(ZeroNoise(), 1, 4, torch.device("cpu"), 12)).all())
+        with self.assertRaises(ValueError):
+            GaussianDiffusion(timesteps=500, reference_timesteps=250)
+
+    def test_training_and_sampling_use_same_physical_time(self):
+        class Recorder(ZeroNoise):
+            def forward(self, x, timesteps):
+                self.seen = timesteps.clone()
+                return super().forward(x, timesteps)
+        d, model = GaussianDiffusion(timesteps=250, reference_timesteps=1000), Recorder()
+        clean, noise, t = torch.zeros(2, 3, 4, 4), torch.ones(2, 3, 4, 4), torch.tensor([0, 249])
+        self.assertEqual(float(d.loss(model, clean, t, noise)), 1.0)
+        torch.testing.assert_close(model.seen, torch.tensor([3., 999.]))
+        d.p_sample(model, clean, t, noise)
+        torch.testing.assert_close(model.seen, torch.tensor([3., 999.]))
+
     def test_oracle_reconstruction_and_posterior(self):
         d = self.diffusion
         clean = torch.rand(3, 3, 4, 4)*1.6-0.8

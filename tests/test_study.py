@@ -24,6 +24,11 @@ class StudyTests(unittest.TestCase):
                      "sample_seed": 2027, "sample_batch_size": 16, "split": "validation",
                      "sampling_steps": 1000, "fid_real_count": 518, "fid_fake_count": 518}
             check_score(score, checkpoint, 1000, 2027, 16)
+            score["sampling_steps"] = 250
+            check_score(score, checkpoint, 1000, 2027, 16, sampling_steps=250)
+            with self.assertRaisesRegex(ValueError, "sampling_steps"):
+                check_score(score, checkpoint, 1000, 2027, 16)
+            score["sampling_steps"] = 1000
             score["split"] = "test"
             with self.assertRaises(ValueError):
                 check_score(score, checkpoint, 1000, 2027, 16)

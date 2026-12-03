@@ -101,7 +101,8 @@ def build_model(config):
 def build_diffusion(config):
     from .diffusion import GaussianDiffusion
     return GaussianDiffusion(config["timesteps"], config["beta_start"], config["beta_end"],
-                             noise_schedule=config.get("noise_schedule", "linear"))
+                             noise_schedule=config.get("noise_schedule", "linear"),
+                             reference_timesteps=config.get("reference_timesteps"))
 
 
 def validate_config(config):

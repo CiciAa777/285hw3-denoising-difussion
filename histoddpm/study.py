@@ -25,16 +25,17 @@ def screening_choice(baseline, alternatives, minimum_gain=0.05, minimum_is_ratio
     return min(eligible, key=lambda result: result["fid"]) if eligible else None
 
 
-def check_score(score, checkpoint, sample_count, seed, batch_size):
+def check_score(score, checkpoint, sample_count, seed, batch_size, sampling_steps=1000):
     expected = {"checkpoint_sha256": file_hash(checkpoint), "is_count": sample_count,
                 "sample_seed": seed, "sample_batch_size": batch_size, "split": "validation",
-                "sampling_steps": 1000, "fid_real_count": 518, "fid_fake_count": 518}
+                "sampling_steps": sampling_steps, "fid_real_count": 518, "fid_fake_count": 518}
     for key, value in expected.items():
         if score.get(key) != value:
             raise ValueError(f"Existing score is incompatible: {key}")
 
 
-def ensure_evaluation(run, step, root, splits, device, count, seed, batch_size, cache, event):
+def ensure_evaluation(run, step, root, splits, device, count, seed, batch_size, cache, event,
+                      sampling_steps=1000):
     run = Path(run)
     checkpoint = run/"checkpoints"/f"step_{step:06d}.pt"
     score_path = run/f"scores_{step:06d}.json"
@@ -43,7 +44,7 @@ def ensure_evaluation(run, step, root, splits, device, count, seed, batch_size, 
         raise FileNotFoundError(checkpoint)
     if score_path.is_file():
         score = read_json(score_path)
-        check_score(score, checkpoint, count, seed, batch_size)
+        check_score(score, checkpoint, count, seed, batch_size, sampling_steps)
         event("reuse_evaluation", run=str(run), update=step)
         return score_path, score
     event("sampling", run=str(run), update=step, count=count)
@@ -51,7 +52,7 @@ def ensure_evaluation(run, step, root, splits, device, count, seed, batch_size, 
         manifest = read_json(generated/"samples.json")
         expected = {"count": count, "seed": seed, "batch_size": batch_size,
                     "checkpoint_sha256": file_hash(checkpoint), "checkpoint_step": step,
-                    "timesteps": 1000}
+                    "timesteps": sampling_steps}
         for key, value in expected.items():
             if manifest.get(key) != value:
                 raise ValueError(f"Existing sample manifest differs: {key}")
@@ -60,7 +61,7 @@ def ensure_evaluation(run, step, root, splits, device, count, seed, batch_size, 
         generate(checkpoint, generated, count, batch_size, seed, device)
     event("evaluating", run=str(run), update=step)
     score = evaluate(generated, root, splits, "validation", score_path, cache, device, batch_size)
-    check_score(score, checkpoint, count, seed, batch_size)
+    check_score(score, checkpoint, count, seed, batch_size, sampling_steps)
     return score_path, score
 
 
