@@ -134,6 +134,25 @@ classes. Interpret scores with image examples; neither metric establishes clinic
 
 ## 4. Controlled experiments and report-ready figures
 
+To run the planned Stage 3A and bounded Stage 3B sequentially on the GPU:
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 python -u -m histoddpm.study
+```
+
+This reuses the existing 10k scores, evaluates the saved 5k/2k checkpoints on 1,000 samples each,
+then screens learning rates `1e-4` and `4e-4` at 2k updates against the existing `2e-4` reference.
+All configurations differ only in learning rate. At most one alternative is provisionally promoted
+to 10k: it must reduce screening FID by at least 5% without reducing aggregate IS by more than 5%.
+This is a predeclared screening heuristic, not statistical significance or a substitute for visual
+review. Confirmation uses the same budget as the original 10k model. The test split is never used.
+
+Progress and results are written to `runs/stage3/status.json`, `screening.csv`, `selection.json`,
+and the `progression/`, `learning_rate_screening/`, and `confirmation/` figure directories.
+Existing compatible finished phases are reused. If sampling was interrupted before its manifest
+was written, the driver stops and preserves that partial directory rather than overwriting it.
+Launch this command as a DSMLP batch job to release the GPU when it exits.
+
 Compare 2k/5k/10k before adding training. Write the bounded learning-rate and optional resolution configs:
 
 ```bash

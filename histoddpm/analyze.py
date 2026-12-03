@@ -54,16 +54,24 @@ def comparisons(score_files, output):
         writer.writeheader()
         writer.writerows({key: row[key] for key in fields} for row in results)
     fig, axes = plt.subplots(1, 2, figsize=(7, 3), layout="constrained")
-    settings = sorted({(row["image_size"], row["learning_rate"]) for row in results})
-    for size, rate in settings:
-        group = sorted((r for r in results if (r["image_size"], r["learning_rate"]) == (size, rate)),
-                       key=lambda r: r["update"])
+    lr_comparison = len({row["update"] for row in results}) == 1 and len({row["learning_rate"] for row in results}) > 1
+    x_key = "learning_rate" if lr_comparison else "update"
+    grouping_key = "update" if lr_comparison else "learning_rate"
+    settings = sorted({(row["image_size"], row[grouping_key]) for row in results})
+    for size, setting in settings:
+        group = sorted((r for r in results if (r["image_size"], r[grouping_key]) == (size, setting)),
+                       key=lambda r: r[x_key])
+        label = f"{size}px, {setting} updates" if lr_comparison else f"{size}px, lr={setting:g}"
         for ax, metric, ylabel in zip(axes, ("fid", "inception_score"), ("FID (lower is better)", "IS (higher is better)")):
-            ax.plot([r["update"] for r in group], [r[metric] for r in group], "o-", label=f"{size}px, lr={rate:g}")
-            ax.set(xlabel="Optimizer updates", ylabel=ylabel)
+            ax.plot([r[x_key] for r in group], [r[metric] for r in group], "o-", label=label)
+            ax.set(xlabel="Learning rate" if lr_comparison else "Optimizer updates", ylabel=ylabel)
+            if lr_comparison:
+                ax.set_xscale("log")
+                ax.set_xticks([r[x_key] for r in group], [f"{r[x_key]:g}" for r in group])
             ax.legend(fontsize=7)
+    figure_name = "learning_rate_metrics" if lr_comparison else "quality_vs_updates"
     for suffix in ("png", "pdf"):
-        fig.savefig(output/f"quality_vs_updates.{suffix}", dpi=200)
+        fig.savefig(output/f"{figure_name}.{suffix}", dpi=200)
     plt.close(fig)
     fig, axes = plt.subplots(1, len(results), figsize=(4*len(results), 4), squeeze=False, layout="constrained")
     for ax, result in zip(axes[0], results):
