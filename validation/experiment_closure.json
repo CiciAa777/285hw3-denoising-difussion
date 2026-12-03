@@ -1,0 +1,31 @@
+{
+  "status": "experiments_closed",
+  "closed_at_utc": "2026-12-03T23:21:34.192379+00:00",
+  "reason": "User ended experiments after 3G and removed 3H; prepare completed-results overview first.",
+  "completed_stages": [
+    "3A",
+    "3B",
+    "3C",
+    "3D",
+    "3E",
+    "3F",
+    "3G"
+  ],
+  "removed_stages": {
+    "3H": "Batch-size tuning removed by user; not implemented or run."
+  },
+  "other_unrun": [
+    "20k extension",
+    "dropout 0.3 (linear was retained)",
+    "repeat seeds",
+    "unconfirmed LR alternatives at 10k",
+    "extra final training",
+    "combined dropout 0 and T500"
+  ],
+  "final_selection": "best_after_3G.json",
+  "selected_checkpoint_sha256": "4914a13494e9a5ed6d327d824b9621524a366b82fbbf4e07df814bca1c9d3e03",
+  "training_running": false,
+  "new_training_allowed": false,
+  "test_metrics_computed": false,
+  "next_work": "Review consolidated validation results; final held-out test evaluation remains a separate report-preparation step."
+}

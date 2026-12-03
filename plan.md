@@ -4,14 +4,14 @@
 | --- | --- | --- |
 | 1. Implement baseline - complete | Build and test the data pipeline, DDPM, U-Net, training, and sampling | Working small-scale run and explicit baseline configuration |
 | 2. Train and evaluate - complete | Train the 64 x 64 baseline; log losses, save models, generate images, compute metrics | Checkpoints, loss curves, 1,000 generated images, validation FID/IS |
-| 3. Tune sequentially - 3A-3G complete, 3H next | Select T=500 after quality/cost review; next compare effective batch size | Validated configuration after each stage, comparison tables/grids, quality and compute analysis |
+| 3. Tune sequentially - experiments closed after 3G | Freeze the completed T=500 selection; no further training or tuning | Validated configuration after each stage, comparison tables/grids, quality and compute analysis |
 | 4. Prepare report results | Freeze model choices, compute final test scores, collect figures and experiment notes | Results package ready for a two-page NeurIPS report; no report document required |
 
-**Status, December 3, 2026:** **3E is complete and reviewed.** FID/IS: small **205.51 / 2.9146**, current **147.13 / 3.2466**, large **144.36 / 3.3341**. Large has the best observed FID, but its **1.88% gain**, similar grids and higher cost favor retaining current base 64 under the predeclared close-result rule. Cleanup freed **4.85 GiB**, preserving protected model hashes/results. **3F is training** in `xix015-hw3-stage3f`: dropout 0 first, 0.2 queued, 0.1 control reused. **42 server tests passed**; preflight/storage probe passed. Test metrics remain unused. See [3E results](validation/stage3e_results.md) and [3F launch](validation/stage3f_launch.json).
+**Status, December 3, 2026:** **3A-3G are complete and reviewed; experiments are now closed at the user's request.** Batch-size tuning (former 3H), the optional 20k extension and additional training are removed from scope. Freeze the existing **64px, linear matched-noise T=500, base 64, dropout 0.1, LR 2e-4, batch 32, EMA 0.999, 10k-update** checkpoint. Validation **FID 143.8374, IS 3.2499**, sampling **606.9 s/1,000**. No training is running; test metrics remain uncomputed. Next is the saved-results overview for review, followed by report-asset preparation. See [experiment summary](validation/experiment_summary.md).
 
 | Execution order | Current work / next action |
 | --- | --- |
-| Complete: 3A progression analysis | Metrics, losses, and grids reviewed; retain 10k. FID **310.05 / 157.24 / 147.13** and IS **1.2197 / 2.9405 / 3.2466** at 2k/5k/10k. Optional 20k extension deferred. |
+| Complete: 3A progression analysis | Metrics, losses, and grids reviewed; retain 10k. FID **310.05 / 157.24 / 147.13** and IS **1.2197 / 2.9405 / 3.2466** at 2k/5k/10k. Optional 20k extension not run; closed. |
 | Complete: 3B, learning rate 1e-4 | At **2,000 updates**, validation **FID 331.16**, aggregate **IS 1.1656**, using all 1,000 generated images for IS. This fails the FID promotion rule against the 2e-4 control at 2k (**FID 310.05, IS 1.2197**). |
 | Complete: 3B, learning rate 4e-4 | At **2,000 updates**, validation **FID 295.77**, aggregate **IS 1.2472**; all 1,000 images generated/evaluated. FID improves **4.61%** over the same-budget baseline, below the 5% gate. This short-run result does not establish its performance at 10k. |
 | Not triggered: 3B confirmation | Neither alternative met the gate: **FID <= 294.55** and aggregate **IS >= 1.1587** at 2k (unrounded thresholds used in code). Grids reviewed; retain the baseline. This does not establish the optimal learning rate at 10k. |
@@ -22,7 +22,7 @@
 | Complete: 3F | Dropout 0/0.1/0.2 FID **142.58 / 147.13 / 146.11**, IS **3.3184 / 3.2466 / 3.3093**. Native grids reviewed; retain 0.1 under the small-difference rule, explicitly recording 0 as nominal winner. |
 | Complete: 3G | T=250/500/1000 FID **152.60 / 143.84 / 147.13**, IS **3.5391 / 3.2499 / 3.2466**. Select **T=500**: comparable native detail, lowest observed FID, **2.12x** faster sampling than T=1000. |
 
-Raw worker records are preserved; each stage's `post_run_review.json` records the subsequent review. **3G completed at 14:43 PST on December 3**; all grids were reviewed and `best_after_3G.json` selects **T=500**, separate from optimizer-update counts. No experiment is currently running; 3H is next.
+Raw worker records are preserved; each stage's `post_run_review.json` records the subsequent review. **3G completed at 14:43 PST on December 3**; all grids were reviewed and `best_after_3G.json` selects **T=500**, separate from optimizer-update counts. No experiment is currently running. Experiments end here; batch-size tuning is removed.
 
 **Verified data:** reuse `data/histopathology/`: **5,179 PNG images, all 256 x 256 RGB**, all successfully decoded, with no exact file or decoded-pixel duplicates. The images occupy 527,968,015 bytes (about 504 MiB). Patient/slide identities and diagnostic labels are not established. Existing [audit](data/inspection/dataset_audit.json), [manifest](data/inspection/dataset_manifest.json), and [contact sheet](data/inspection/real_image_contact_sheet.png) document the completed inspection. No further dataset download or repeated inspection is planned. [Dataset source](https://www.kaggle.com/datasets/rushilprajapati/data-final).
 
@@ -124,32 +124,31 @@ Completion means a measured, reproducible baseline, not a promised quality thres
 
 ## Stage 3 - Sequential hyperparameter tuning
 
-**Scope:** Execute one stage at a time, not a Cartesian sweep. The authorized sequence is **finish 3E -> storage check/cleanup -> 3F** using the validated capacity. 3G follows the selected dropout in the roadmap. Optional additions remain the 20k extension, extra dropout setting, and repeat-seed checks. Do not mark unrun experiments complete or use test scores for selection.
+**Scope:** Seven sequential comparisons, **3A-3G**, are complete. Preserve their actual decisions and all original results. The user ended experiments after 3G: **do not run batch-size tuning, a 20k extension, repeat seeds, new combinations or additional training**. The selected checkpoint is already trained to the same 10k budget as the original baseline. Closing tuning is distinct from computing final held-out test scores, which remain a separate pending report-preparation step.
 
 ### Shared comparison and selection rules
 
 - **Carry the winner forward:** finish 3A/3B and use the confirmed learning rate/budget for 3C. From **3D onward, start each comparison from the best validated full configuration of the preceding stage**, changing only the named factor. Retain the incumbent if alternatives fail or remain inconclusive. Preserve the original 64-pixel, 10k-update baseline and its results unchanged.
-- **Match training exposure:** default screening is **2k updates**, confirmation **10k total**, effective batch 32. Within a comparison, match updates and effective batch except when duration (3A) or batch size (3H) is the variable. For future tuning, if 2k samples cannot distinguish candidates, extend all compared arms to a common 5k screen before selecting; completed 3A/3B retain their original protocol and decision. If adopting 20k later, confirm contenders at that same budget. Equal exposure does not imply equal GPU time.
-- **Confirm before selecting:** train changed configurations from scratch with the same seed/data-order policy; resume only an unchanged configuration to extend its budget. Promote promising screened candidates to the common confirmation budget and compare with a compatible incumbent checkpoint. Lower training MSE alone never establishes better generation.
-- **Choose for image quality:** validation **FID is primary**, interpreted with aggregate/split IS, predetermined grids (tissue structure, cellular detail, diversity, artifacts), and cost. Log training/validation MSE as diagnostics. For small or conflicting differences, retain the incumbent or use a matched repeat seed; do not claim statistical significance from one run. Record training GPU-hours, sampling time per 1,000 images, peak memory, and parameter count.
+- **Matched training exposure:** 3B used matched **2k-update screens**; 3C-3G used **10k-update confirmation** at effective batch 32 (**320,000 presentations**). 3A deliberately varied duration. Stable alternative models completed 2k previews before confirmation. No further budget extension is planned; equal exposure does not imply equal GPU time.
+- **Confirmation policy used:** changed configurations trained from scratch with the same seed/data-order policy and were compared at matched budgets. Only unchanged configurations resumed to extend the same run. Lower training MSE alone did not establish better generation.
+- **Choose for image quality:** validation **FID is primary**, interpreted with aggregate/split IS, predetermined grids (tissue structure, cellular detail, diversity, artifacts), and cost. Log training/validation MSE as diagnostics. For small or conflicting differences, the incumbent was retained unless a clear cost advantage supported selection. No repeat seeds were run; do not claim statistical significance from one run. Record training GPU-hours, sampling time per 1,000 images, peak memory, and parameter count.
 - **Freeze evaluation:** use Stage 2's unchanged 518 original validation references, first 518 fake images for FID, all 1,000 for IS, feature implementation/weights/preprocessing, sample indices, and seeds. Keep sampling batch size fixed where feasible; document any deviation. Use aligned random streams where shapes and T permit. Test data remain unused. In 3G, full ancestral sampling intentionally takes the model's own T steps; record this exception and its cost.
 
 ### Ordered comparisons
 
-Each unchecked row requires a controlled comparison, saved evidence, and a recorded selection before the next stage proceeds. All factors not named in the row stay at the incoming configuration.
+Every comparison below is complete. Only the named factor changed from the incoming selected configuration; reused controls were not retrained.
 
 | Stage | Factor and settings | Research question, task, and deliverable |
 | --- | --- | --- |
-| [x] **3A** | Training progression: **2k, 5k, 10k**; optional **20k** | Complete: metrics, loss curves, aligned grids, and duration analysis saved. Retain **10k**; FID improves a further **6.43%** from 5k, with coarse detail still visible. Improvement slows; convergence is not established. Optional 20k deferred. |
+| [x] **3A** | Training progression: **2k, 5k, 10k** | Complete: metrics, loss curves, aligned grids, and duration analysis saved. Retain **10k**; FID improves a further **6.43%** from 5k, with coarse detail still visible. Improvement slows; convergence is not established. 20k not run; experiments closed. |
 | [x] **3B** | Learning rate: **1e-4, 2e-4, 4e-4** | Complete: matched 2k screens, grid/loss review, runtime, and no-promotion decision saved. Retain **2e-4**; 4e-4's **4.61%** FID improvement misses the 5% gate. The alternatives' quality at 10k remains unknown. |
 | [x] **3C** | Resolution: **64 x 64, 128 x 128** | Complete: matched 10k comparison, metrics, losses, native-grid review, and cost saved. Select **64px**: FID 147.13 vs 159.72; 128px is about 3.4 times more expensive. IS 3.2466 vs 3.3326 and finer 128px textures do not outweigh FID/cost. |
 | [x] **3D** | Noise schedule: **linear, cosine** | Complete: matched 10k metrics, schedule/SNR plots, losses, runtime and native-grid review saved. Retain **linear**, FID/IS **147.13 / 3.2466** versus cosine **184.02 / 3.2198**. Definition follows the [authors' cosine implementation](https://github.com/openai/improved-diffusion/blob/main/improved_diffusion/gaussian_diffusion.py). |
 | [x] **3E** | U-Net capacity: base channels **32 / 64 / 128** | Complete at 10k: FID **205.51 / 147.13 / 144.36**. Large is nominally best, but the gain is small and grids similar at higher cost; retain current base 64 per the close-result rule. Full results/selection recorded. |
 | [x] **3F** | Dropout: **0, 0.1, 0.2**; optional **0.3 if cosine was selected** | Complete: 10k FID **142.58 / 147.13 / 146.11**. Dropout 0 is nominally best; retain 0.1 under the small-difference rule after similar native grids. Linear is selected, so 0.3 is unused. |
 | [x] **3G** | Diffusion length: **T=250, 500, 1000** | Complete: select **T=500**, FID **143.84**, IS **3.2499**, sampling **606.9 s/1,000** versus 1284.8 s for T=1000. Native grids, matched-noise checks, losses, metrics and cost saved. T=250 FID 152.60 despite higher IS; keep FID primary. |
-| [ ] **3H** | Effective batch: **32, 64, 128** | How does batch affect quality at equal image exposure? Use gradient accumulation as needed, hold learning rate fixed, and match image presentations as below. Deliver metrics versus images seen, update counts, runtime/memory, grids, and selected batch. |
 
-**Completed 3A/3B execution:** `python -m histoddpm.study` ran only these two stages; it does not implement 3C-3H. Its unchanged 3B promotion heuristic required at least **5% lower screening FID** and no more than **5% lower aggregate IS**, with at most one 10k promotion. Neither alternative qualified. This is a screening rule, not significance or evidence that 4e-4 cannot improve with longer training. Saved images have been reviewed: 2k has strong repeating texture artifacts; 5k/10k show more varied tissue-like structure, with fine-detail limitations. Do not rerun completed evaluations.
+**Completed 3A/3B execution:** `python -m histoddpm.study` ran only these two stages; it does not implement later stages. Its unchanged 3B promotion heuristic required at least **5% lower screening FID** and no more than **5% lower aggregate IS**, with at most one 10k promotion. Neither alternative qualified. This is a screening rule, not significance or evidence that 4e-4 cannot improve with longer training. Saved images have been reviewed: 2k has strong repeating texture artifacts; 5k/10k show more varied tissue-like structure, with fine-detail limitations. Do not rerun completed evaluations.
 
 ### 3C - complete: 128-pixel confirmation against the saved 64-pixel control
 
@@ -192,7 +191,7 @@ Runtime caveat: 3D uses RTX A5000, whereas the reused linear model used Blackwel
 - [x] Reuse dropout **0.1** and finish fresh **0 / 0.2** pilots and **10k** confirmations with compact checkpoints. All receive **320,000 presentations**; optional cosine-only 0.3 is unused.
 - [x] Evaluate 1,000 images per alternative, verify the unchanged protocol and review native grids/cost. FID **142.58 / 147.13 / 146.11**, IS **3.3184 / 3.2466 / 3.3093**. Retain 0.1 under the small-difference rule; record 0's 3.09% nominal gain. Save `best_after_3F.json`, results and review; see `validation/stage3f_results.md`.
 
-### Controls for diffusion length and batch size
+### Diffusion-length controls - completed
 
 **3G - comparable schedules:** use the selected T=1000 schedule's cumulative-noise curve, including its finite terminal noise level. Interpolate **log cumulative alpha** over normalized time `u` (with `alpha_bar(0)=1`) and rediscretize for each T:
 
@@ -210,47 +209,48 @@ This preserves the T=1000 reference and matches terminal SNR across T. Check pos
 - [x] Evaluate 1,000 images per model; save schedules/SNR, configs, losses, native grids, FID/IS and runtime under `runs/stage3/3G/`.
 - [x] Review native grids, quality and cost; select **T=500**, record `best_after_3G.json` and update the ledger. FID gain is small/uncertain, but comparable image quality plus **2.12x faster sampling** supports selection. Test data remain unused; see `validation/stage3g_results.md`.
 
-**3H - equal presentations:** define the confirmation budget `P = incoming updates x incoming effective batch`. With the default 10k and batch 32, **P=320,000**, giving **10k / 5k / 2.5k optimizer updates** for batches **32 / 64 / 128**; screening similarly uses 64,000 presentations. Align validation/checkpoint positions by presentations. Keep the EMA averaging horizon constant in images (`decay_B = decay_ref^(B/B_ref)`), rather than accidentally changing smoothing with update frequency. Do not scale learning rate in this batch-only comparison.
+**Removed scope:** batch-size tuning (former 3H) will not be implemented or run. Effective batch remains **32**. This is an explicit omission, not a completed experiment.
 
 ### Results and running selection ledger
 
 - [x] Organize completed 3A/3B configs, checkpoint identities, raw metrics, sample manifests/grids, training/validation curves, runtime, and review notes under **`runs/stage3/3A/`** and **`3B/`**. Save `index.json`, `best_after_3A.json`, and `best_after_3B.json`; preserve original checkpoints and the baseline.
 - [x] Record completed selections in `runs/stage3/summary.csv` and the ledger below. **FID gain = reference FID - selected FID** (positive is better); T=500 is the first selected change, and the original baseline remains immutable.
-- [ ] Continue the same result bundles, full-config snapshots, and ledger updates for 3C-3H. Record skipped/failed/inconclusive trials without inventing results.
+- [x] Complete result bundles, full-config snapshots and ledger updates through 3G. Record 3H as removed and optional extensions as not run.
 
 | After stage | Selected setting / full-config record | Validation FID | Aggregate IS | FID gain vs incoming / original | Decision / cost |
 | --- | --- | --- | --- | --- | --- |
 | Original baseline | `configs/baseline_64.json`, 10k updates | 147.13 | 3.2466 | -- / 0.00 | Immutable reference |
-| 3A | 10k; `best_after_3A.json` | 147.13 | 3.2466 | 0.00 / 0.00 | Complete; 20k deferred |
+| 3A | 10k; `best_after_3A.json` | 147.13 | 3.2466 | 0.00 / 0.00 | Complete; 20k not run; closed |
 | 3B | Retain 2e-4 at 10k; `best_after_3B.json` | 147.13 | 3.2466 | 0.00 / 0.00 | Complete; 2k FID: 1e-4 = 331.16, 4e-4 = 295.77; neither promoted |
 | 3C | Retain 64px; `best_after_3C.json` | 147.13 | 3.2466 | 0.00 / 0.00 | Complete; 128px FID 159.72, ~3.4x cost |
 | 3D | Retain linear; `best_after_3D.json` | 147.13 | 3.2466 | 0.00 / 0.00 | Complete; cosine FID 184.02, IS 3.2198 |
 | 3E | Retain base 64; `best_after_3E.json` | 147.13 | 3.2466 | 0.00 / 0.00 | Large nominal FID 144.36; small gain/higher cost, similar grids |
 | 3F | Retain dropout 0.1; `best_after_3F.json` | 147.13 | 3.2466 | 0.00 / 0.00 | Dropout 0 nominal FID 142.58 / IS 3.3184; small gain, very similar grids |
 | 3G | Select T=500; `best_after_3G.json` | 143.84 | 3.2499 | +3.29 / +3.29 | Lowest observed FID, comparable grids, 2.12x faster sampling; small FID gain uncertain |
-| 3H | Pending | -- | -- | -- | Carry forward best 3G config |
-| Final selected model | Pending final training | -- | -- | -- | Compare with original baseline |
+| Final frozen model | Existing 3G T=500 checkpoint, 10k updates | 143.84 | 3.2499 | +3.29 / +3.29 | 2.12x faster sampling; no additional training |
 
 **Stage 3 acceptance:**
 
 - [x] 3A/3B computation finishes successfully; screening results and the no-promotion decision are saved.
 - [x] Complete qualitative review and document 3A/3B results, measured costs, retained configuration, and limitations in `validation/stage3_results.md` and `runs/stage3/post_run_review.json`.
 - [x] Complete/analyze 3C, review native grids, record its full validated configuration, and use it as the 3D control.
-- [ ] Each subsequent stage has matched-budget evidence and a full validated configuration to carry forward; compute-limited omissions are explicit, never reported as completed.
-- [ ] After 3H, freeze the selected hyperparameters and train or continue that **unchanged configuration** sufficiently, using validation progression to justify any extension beyond the confirmed budget.
-- [ ] Compare final validation quality, native images, and compute with the original 10k baseline. If the winner receives more training, also use a baseline control at matched exposure to distinguish tuning gains from extra training; keep the original baseline as an additional reference.
-- [ ] All results and the selection ledger are traceable under `runs/stage3/`; test data are still untouched.
+- [x] All executed stages 3A-3G have matched-budget evidence and recorded selections; batch-size tuning and optional extensions are explicitly not run.
+- [x] Freeze the existing selected **T=500 / 10k-update** checkpoint. No extra training is planned.
+- [x] Compare its validation metrics, native samples and compute with the original **T=1000 / 10k** baseline at equal exposure. Selected FID **143.84** vs **147.13**; IS **3.2499** vs **3.2466**; sampling **606.9** vs **1284.8 s/1,000**.
+- [x] Preserve traceable results/ledger under `runs/stage3/`; test data remain unused for metrics.
+- [x] Prepare the consolidated results table and overview plots for review: `validation/experiment_summary.md`, `validation/experiment_results.csv`, `validation/figures/` and `report_assets/experiment_summary/`.
 
 ## Stage 4 - Results ready for a two-page NeurIPS report
 
 **Prepare the evidence package only. Writing, typesetting, or compiling the report is outside this stage's requested scope.**
 
-- [ ] Once Stage 3 training and model selection are frozen, evaluate the **original baseline and final selected model** on test data: **FID (518 real / 518 fake)** and IS on 1,000 freshly generated images per model, using the fixed protocol, final seed 2028, and each model's full T-step sampler. Include any matched-exposure baseline control. Do not tune from these test scores.
-- [ ] Collect loss curves, checkpoint-quality curves, predetermined generated-image panels, and a small real-image reference panel in `report_assets/`, with readable labels and captions ready for a two-column layout.
-- [ ] Export the cumulative tuning ledger and a final baseline-versus-selected table with full config references, updates/image presentations, FID, IS, counts, and runtime; distinguish validation from test and completed from skipped trials.
-- [ ] Prepare concise notes covering the method, training setup, baseline behavior, progression, resolution details, sequential tuning decisions, and limitations. Identify the most useful figures for two NeurIPS pages: method/setup, results/figures, and brief discussion/references.
-- [ ] Record limitations: 64-pixel detail loss, small 518-image FID reference and rank-deficient feature covariance, ImageNet-to-histology domain mismatch, unknown patient grouping, and single-seed uncertainty. Avoid clinical-validity claims or comparisons with incompatible FID implementations.
-- [ ] Include reproducibility essentials: code/config version, split identity, seeds, package/weight versions, GPU, checkpoint selection, update count, sampler settings, metric preprocessing, and commands needed to regenerate outputs. Link Ho et al., the dataset, and the assigned Ignite source.
+- [ ] Model selection is frozen; final held-out evaluation remains pending: evaluate the **original baseline and final selected model** on test data: **FID (518 real / 518 fake)** and IS on 1,000 freshly generated images per model, using the fixed protocol, final seed 2028, and each model's full T-step sampler. Both existing models already match 10k updates / 320,000 presentations. Do not tune from these test scores.
+- [x] Collect baseline/selected loss curves, progression curves, FID/IS comparison plots, the sampling-cost plot and fixed generated-image panels under `report_assets/experiment_summary/`.
+- [ ] Add a clearly identified real-image reference panel and choose the subset of figures for two-column use.
+- [x] Export all 19 comparison rows (13 unique evaluations), the cumulative ledger and baseline-versus-selected validation table; distinguish validation from pending test evaluation and completed from unrun trials.
+- [x] Prepare concise notes covering the method, training setup, baseline behavior, progression, resolution details, sequential tuning decisions, and limitations. Identify the most useful figures for two NeurIPS pages: method/setup, results/figures, and brief discussion/references.
+- [x] Record limitations: 64-pixel detail loss, small 518-image FID reference and rank-deficient feature covariance, ImageNet-to-histology domain mismatch, unknown patient grouping, and single-seed uncertainty. Avoid clinical-validity claims or comparisons with incompatible FID implementations.
+- [x] Include reproducibility essentials: code/config version, split identity, seeds, package/weight versions, GPU, checkpoint selection, update count, sampler settings, metric preprocessing, and commands needed to regenerate outputs. Link Ho et al., the dataset, and the assigned Ignite source.
 
 **Stage 4 acceptance:** all figures, raw curves, scores, configurations, and experiment notes are collected and traceable to saved runs. No report PDF is required.
 

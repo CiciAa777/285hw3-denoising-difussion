@@ -277,3 +277,22 @@ by the plotting/configuration tools.
 EMA and resume; `sample.py` / `evaluate.py`: generation and Ignite metrics;
 `preflight.py` / `diagnose.py`: readiness checks; `experiments.py` / `analyze.py`: experiment assets.
 See [validation/README.md](validation/README.md) for the recorded local checks and remaining GPU checks.
+
+
+## Completed experiment overview
+
+Experiments ended after **3G**; **3H and additional training are removed from scope**.
+The frozen model is the existing **T=500, 64px, base-64, dropout-0.1, LR-2e-4,
+batch-32, 10k-update** checkpoint. [Full overview](validation/experiment_summary.md)
+contains every setting/result, selection decisions, figures and limitations.
+The lowest observed FID and the selected efficiency configuration are identified separately.
+All scores are validation; final test evaluation remains pending.
+
+```bash
+python -m histoddpm.summarize
+```
+
+This command uses saved CSVs and optional run grids/logs to generate tracked overview
+plots/tables under `validation/`, plus `report_assets/experiment_summary/` and its ZIP.
+It performs no training or Inception evaluation. See [plan](plan.md) and
+[closure record](validation/experiment_closure.json) before running any historical study command.
