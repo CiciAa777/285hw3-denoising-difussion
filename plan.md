@@ -7,7 +7,7 @@
 | 3. Experiment and analyze | Compare checkpoints; conduct limited learning-rate tuning; optionally compare resolutions | Controlled comparisons, result tables, aligned image grids, conclusions |
 | 4. Prepare report results | Freeze model choices, compute final test scores, collect figures and experiment notes | Results package ready for a two-page NeurIPS report; no report document required |
 
-**Status:** Stages 1-2 are complete. The 64-pixel baseline trained for 10k updates and generated 1,000 EMA samples; validation FID is 147.13 and aggregate IS is 3.2466 (split IS 3.1375 +/- 0.1315). See `validation/DSMLP.md` and `validation/baseline_64_scores.json`. Next: Stage 3A checkpoint comparison. No new training variants or final test-set evaluation have been run.
+**Status:** Stages 1-2 are complete. The 64-pixel baseline trained for 10k updates and generated 1,000 EMA samples; validation FID is 147.13 and aggregate IS is 3.2466 (split IS 3.1375 +/- 0.1315). Stages 3A-3B are now queued as one DSMLP batch study (`xix015-hw3-stage3`), starting with the saved 5k checkpoint and reusing the 10k evaluation. No test-set evaluation or 128-pixel training is scheduled.
 
 **Verified data:** reuse `data/histopathology/`: **5,179 PNG images, all 256 x 256 RGB**, all successfully decoded, with no exact file or decoded-pixel duplicates. The images occupy 527,968,015 bytes (about 504 MiB). Patient/slide identities and diagnostic labels are not established. Existing [audit](data/inspection/dataset_audit.json), [manifest](data/inspection/dataset_manifest.json), and [contact sheet](data/inspection/real_image_contact_sheet.png) document the completed inspection. No further dataset download or repeated inspection is planned. [Dataset source](https://www.kaggle.com/datasets/rushilprajapati/data-final).
 
@@ -110,6 +110,12 @@ Completion means a measured, reproducible baseline, not a promised quality thres
 ## Stage 3 - Experiments and analysis
 
 Use validation data for all tuning and model selection. Keep the original baseline results even if a variant performs better. Do not run a broad sweep.
+
+Execution: `python -m histoddpm.study` runs 3A then 3B sequentially. Both optional learning-rate
+pilots (`1e-4`, `4e-4`) are scheduled, with at most one promoted to 10k. The predeclared promotion
+heuristic requires at least 5% lower screening FID and no more than 5% lower aggregate IS;
+this is not a statistical-significance threshold. Final visual review is still required.
+Progress is saved in `runs/stage3/status.json`; tables and figures are saved under `runs/stage3/`.
 
 ### A. Training progression - planned analysis
 
