@@ -145,6 +145,7 @@ def evaluate(generated, root, splits_file, split, output, cache, device, batch_s
                   base_channels=config["channels"][0], model_channels=config["channels"],
                   time_embedding_width=config.get("time_embedding_width", config["channels"][0]),
                   time_dim=config["time_dim"],
+                  dropout=config["dropout"],
                   generated_directory=str(generated.resolve()), sample_seed=samples["seed"],
                   sample_batch_size=samples["batch_size"], sampling_steps=samples["timesteps"],
                   sampling_seconds=samples["elapsed_seconds"],

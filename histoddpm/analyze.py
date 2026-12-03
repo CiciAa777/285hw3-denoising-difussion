@@ -37,7 +37,7 @@ def loss_curves(run, output):
 
 
 def comparisons(score_files, output):
-    results = [{"noise_schedule": "linear", "base_channels": 64, **read_json(path)} for path in score_files]
+    results = [{"noise_schedule": "linear", "base_channels": 64, "dropout": 0.1, **read_json(path)} for path in score_files]
     if not results:
         raise ValueError("Provide at least one score file")
     # Check comparisons really share the reference and metric protocol.
@@ -47,7 +47,7 @@ def comparisons(score_files, output):
             if result[key] != results[0][key]:
                 raise ValueError(f"Incompatible comparison: {key} differs")
     output = Path(output); output.mkdir(parents=True, exist_ok=True)
-    fields = ["update", "image_size", "learning_rate", "noise_schedule", "base_channels", "fid", "inception_score", "is_split_mean",
+    fields = ["update", "image_size", "learning_rate", "noise_schedule", "base_channels", "dropout", "fid", "inception_score", "is_split_mean",
               "is_split_std", "fid_real_count", "fid_fake_count", "is_count", "split", "sampling_seconds"]
     with (output/"comparison.csv").open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
@@ -56,11 +56,12 @@ def comparisons(score_files, output):
     fig, axes = plt.subplots(1, 2, figsize=(7, 3), layout="constrained")
     schedule_comparison = len({row["noise_schedule"] for row in results}) > 1
     capacity_comparison = len({row["base_channels"] for row in results}) > 1
+    dropout_comparison = len({row["dropout"] for row in results}) > 1
     lr_comparison = len({row["update"] for row in results}) == 1 and len({row["learning_rate"] for row in results}) > 1
     x_key = "learning_rate" if lr_comparison else "update"
     grouping_key = "update" if lr_comparison else "learning_rate"
     settings = sorted({(row["image_size"], row[grouping_key]) for row in results})
-    for size, setting in ([] if schedule_comparison or capacity_comparison else settings):
+    for size, setting in ([] if schedule_comparison or capacity_comparison or dropout_comparison else settings):
         group = sorted((r for r in results if (r["image_size"], r[grouping_key]) == (size, setting)),
                        key=lambda r: r[x_key])
         label = f"{size}px, {setting} updates" if lr_comparison else f"{size}px, lr={setting:g}"
@@ -79,7 +80,11 @@ def comparisons(score_files, output):
         for ax, metric, ylabel in zip(axes, ("fid", "inception_score"), ("FID (lower is better)", "IS (higher is better)")):
             ax.bar([str(r["base_channels"]) for r in results], [r[metric] for r in results])
             ax.set(xlabel="U-Net base channels", ylabel=ylabel)
-    figure_name = "capacity_metrics" if capacity_comparison else "noise_schedule_metrics" if schedule_comparison else "learning_rate_metrics" if lr_comparison else "quality_vs_updates"
+    elif dropout_comparison:
+        for ax, metric, ylabel in zip(axes, ("fid", "inception_score"), ("FID (lower is better)", "IS (higher is better)")):
+            ax.bar([str(r["dropout"]) for r in results], [r[metric] for r in results])
+            ax.set(xlabel="Dropout probability", ylabel=ylabel)
+    figure_name = "dropout_metrics" if dropout_comparison else "capacity_metrics" if capacity_comparison else "noise_schedule_metrics" if schedule_comparison else "learning_rate_metrics" if lr_comparison else "quality_vs_updates"
     for suffix in ("png", "pdf"):
         fig.savefig(output/f"{figure_name}.{suffix}", dpi=200)
     plt.close(fig)
@@ -89,7 +94,8 @@ def comparisons(score_files, output):
             ax.imshow(image, interpolation="nearest")
         schedule_label = f", {result['noise_schedule']}" if schedule_comparison else ""
         capacity_label = f", base={result['base_channels']}" if capacity_comparison else ""
-        ax.set_title(f"{result['update']} updates, {result['image_size']}px\nlr={result['learning_rate']:g}{schedule_label}{capacity_label}")
+        dropout_label = f", dropout={result['dropout']:g}" if dropout_comparison else ""
+        ax.set_title(f"{result['update']} updates, {result['image_size']}px\nlr={result['learning_rate']:g}{schedule_label}{capacity_label}{dropout_label}")
         ax.axis("off")
     fig.savefig(output/"sample_comparison.png", dpi=200)
     plt.close(fig)

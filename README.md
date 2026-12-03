@@ -201,6 +201,19 @@ model configuration. JSON records are also written atomically. The December 3 qu
 is documented in `validation/stage3e_recovery.json`; archived intermediate checkpoints remain
 locally under `runs/stage3/checkpoint_archive/`, with SHA256 verification records.
 
+After completing 3E review and storage cleanup, run the selected-configuration dropout study:
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 python -u -m histoddpm.dropout_study
+```
+
+The worker requires `runs/stage3/best_after_3E.json`, reuses its dropout-0.1 control, and
+trains dropout 0 and 0.2 sequentially. Architecture, resolution, diffusion, optimizer, EMA,
+batch and training budget are inherited unchanged. Each stable alternative gets a 2k
+preview, 10k total updates and 1,000-image validation evaluation. Outputs and phase status
+are under `runs/stage3/3F/`, with compact checkpoints. Optional `--include-cosine-03` is
+valid only for a selected cosine schedule. The worker stops before 3G/test evaluation.
+
 Compare 2k/5k/10k before adding training. Write the bounded learning-rate and optional resolution configs:
 
 ```bash

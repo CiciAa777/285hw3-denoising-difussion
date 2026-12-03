@@ -202,7 +202,7 @@ cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussio
 tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/losses.csv
 ```
 
-## Stage 3E: U-Net capacity comparison - running
+## Stage 3E: U-Net capacity comparison - complete
 
 Launched December 2, 2026, around **22:58 PST** as **`xix015-hw3-stage3e`**, code
 `48bafdb`, node `its-dsmlp-n03.ucsd.edu`, Blackwell MIG 1g.24gb medium GPU. All **35
@@ -262,6 +262,30 @@ kubectl get pod xix015-hw3-stage3e-recovery2
 cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/status.json
 tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/large_128/losses.csv
 ```
+
+**Completed at 01:17 PST on December 3:** small/current/large FID is **205.51 / 147.13 /
+144.36**, aggregate IS **2.9146 / 3.2466 / 3.3341**. Native grids reviewed. Large is the
+nominal FID winner, but the 1.88% gain, similar grids and 2.35x/1.94x training/sampling cost
+favor retaining the current 64-channel model under the predeclared close-result rule.
+See [full results](stage3e_results.md), [raw metrics](stage3e_results.csv), and
+[selected configuration](stage3e_selection.json), mirrored in `runs/stage3/best_after_3E.json`.
+
+Before 3F, the authorized cleanup removed **30 non-milestone checkpoints**, freeing **4.85 GiB**.
+The run tree now occupies about **5.8 GiB**. Required 2k/5k/10k and latest files, original
+baseline, data, all metrics/curves/grids/manifests and recovery backups remain. Final baseline
+and large checkpoint hashes were checked before/after and are unchanged. Audit:
+[stage3f_storage_cleanup.json](stage3f_storage_cleanup.json).
+
+## Stage 3F: dropout tuning
+
+The prepared worker is `python -m histoddpm.dropout_study`. It reads the completed 3E
+selection, reuses dropout 0.1, and trains dropout 0/0.2 sequentially from scratch, holding
+64px, linear T=1000, base 64, time embedding 64 -> 256, LR 2e-4, batch 32 and EMA 0.999 fixed.
+Each stable alternative gets a 2k preview, 10k total updates and 1,000-image validation evaluation.
+Compact checkpoints and synced atomic logs/status remain enabled. All **42 local tests passed**.
+Outputs are `runs/stage3/3F/`: phase status, per-trial configs/preflight/checkpoints/losses/samples,
+comparison CSV/figures/native grids, and a provisional choice requiring final visual review.
+No 3G launch or test evaluation is included. The optional dropout 0.3 is not used for linear.
 
 ```bash
 kubectl get pod xix015-hw3-stage3e

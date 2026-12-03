@@ -1,0 +1,289 @@
+{
+  "stage": "3F prelaunch cleanup",
+  "completed_at_utc": "2026-12-03T20:18:10.830692+00:00",
+  "authorization": "User authorized removing unneeded intermediates after 3E, before 3F.",
+  "deleted_files": [
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/baseline_64/checkpoints/step_003000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/baseline_64/checkpoints/step_001000.pt",
+      "bytes": 209095253,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/baseline_64/checkpoints/step_007000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/baseline_64/checkpoints/step_006000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/baseline_64/checkpoints/step_009000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/baseline_64/checkpoints/step_008000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/baseline_64/checkpoints/step_004000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/lr_1e-4/checkpoints/step_001000.pt",
+      "bytes": 209095253,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/lr_4e-4/checkpoints/step_001000.pt",
+      "bytes": 209095253,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/checkpoints/step_003000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/checkpoints/step_001000.pt",
+      "bytes": 209095253,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/checkpoints/step_006000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/checkpoints/step_007000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/checkpoints/step_004000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/checkpoints/step_008000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/checkpoints/step_009000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/checkpoints/step_004000.pt",
+      "bytes": 209097749,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/checkpoints/step_008000.pt",
+      "bytes": 209097749,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/checkpoints/step_009000.pt",
+      "bytes": 209097749,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/checkpoints/step_006000.pt",
+      "bytes": 209097749,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/checkpoints/step_007000.pt",
+      "bytes": 209097749,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/checkpoints/step_001000.pt",
+      "bytes": 209095317,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/checkpoints/step_003000.pt",
+      "bytes": 209097749,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/small_32/checkpoints/step_001000.pt",
+      "bytes": 56533397,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/small_32/checkpoints/step_003000.pt",
+      "bytes": 56535765,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/small_32/checkpoints/step_004000.pt",
+      "bytes": 56535765,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/small_32/checkpoints/step_008000.pt",
+      "bytes": 56535765,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/small_32/checkpoints/step_009000.pt",
+      "bytes": 56535765,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/small_32/checkpoints/step_006000.pt",
+      "bytes": 56535765,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/small_32/checkpoints/step_007000.pt",
+      "bytes": 56535765,
+      "links": 1
+    }
+  ],
+  "deleted_count": 30,
+  "freed_bytes": 5204983030,
+  "retained_checkpoint_files": [
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/baseline_64/checkpoints/step_002000.pt",
+      "bytes": 209095253,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/baseline_64/checkpoints/step_010000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/baseline_64/checkpoints/latest.pt",
+      "bytes": 209092145,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/baseline_64/checkpoints/step_005000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/lr_1e-4/checkpoints/step_002000.pt",
+      "bytes": 209095253,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/lr_1e-4/checkpoints/latest.pt",
+      "bytes": 209089713,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/lr_4e-4/checkpoints/latest.pt",
+      "bytes": 209089713,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/lr_4e-4/checkpoints/step_002000.pt",
+      "bytes": 209095253,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/checkpoints/step_002000.pt",
+      "bytes": 209095253,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/checkpoints/step_010000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/checkpoints/latest.pt",
+      "bytes": 209092145,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/checkpoints/step_005000.pt",
+      "bytes": 209097685,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/checkpoints/step_005000.pt",
+      "bytes": 209097749,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/checkpoints/step_010000.pt",
+      "bytes": 209097749,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/checkpoints/latest.pt",
+      "bytes": 209092209,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/checkpoints/step_002000.pt",
+      "bytes": 209095317,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/small_32/checkpoints/latest.pt",
+      "bytes": 56530225,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/small_32/checkpoints/step_002000.pt",
+      "bytes": 56533333,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/small_32/checkpoints/step_005000.pt",
+      "bytes": 56535765,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/small_32/checkpoints/step_010000.pt",
+      "bytes": 56535765,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/large_128/checkpoints/step_005000.pt",
+      "bytes": 807363413,
+      "links": 1
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/large_128/checkpoints/step_010000.pt",
+      "bytes": 807355081,
+      "links": 2
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/large_128/checkpoints/latest.pt",
+      "bytes": 807355081,
+      "links": 2
+    },
+    {
+      "path": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/large_128/checkpoints/step_002000.pt",
+      "bytes": 807360981,
+      "links": 1
+    }
+  ],
+  "critical_checkpoint_hashes_before_after": {
+    "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/baseline_64/checkpoints/step_010000.pt": "75004fd00495b1730c57ff635184cae0ac8c8c74cbec8cdeb7fe4f2a7b5bce2b",
+    "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/large_128/checkpoints/step_010000.pt": "af9b6977fdecd326af3801ef48678bafda715ff3e45358fba8c35348c8ca4796"
+  },
+  "preserved": "2k/5k/10k checkpoints, latest aliases, original baseline reference, dataset, all configs/scores/losses/grids/manifests and archived recovery backups.",
+  "scope": "Only listed completed-run checkpoint directories; no active training, no recursive deletion.",
+  "estimated_peak_new_3f_checkpoint_bytes": 1463683795,
+  "selected_base_channels": 64
+}
