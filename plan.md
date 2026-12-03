@@ -200,7 +200,14 @@ Runtime caveat: 3D uses RTX A5000, whereas the reused linear model used Blackwel
 \beta_j^{(T)}=1-\frac{\bar\alpha(j/T)}{\bar\alpha((j-1)/T)},\qquad j=1,\ldots,T.
 \]
 
-This preserves the T=1000 reference and matches terminal SNR across T. Check positive betas below one, monotone cumulative alpha, near-Gaussian terminal noise, and numerical clipping effects. Do **not** truncate a 1,000-step beta array or reuse unscaled endpoints at smaller T. Keep the network's time-conditioning range comparable by mapping indices to the original 0-999 range. Sampling uses each separately trained model's full T-step chain.
+This preserves the T=1000 reference and matches terminal SNR across T. Check positive betas below one, monotone cumulative alpha, near-Gaussian terminal noise, and numerical clipping effects. Do **not** truncate a 1,000-step beta array or reuse unscaled endpoints at smaller T. Map zero-based network time as **`(t+1)*1000/T-1`** to align the same physical noise levels: 3,7,...,999 for T=250; 1,3,...,999 for T=500. Sampling uses each separately trained model's full T-step chain; its random stream necessarily differs across T.
+
+- [x] Implement matched-noise schedules, exact legacy compatibility, time mapping and comparison guards. **48 local tests pass**, including checkpoint-to-sampling integration.
+- [ ] Finish 3F review and freeze its full selected configuration as the T=1000 control.
+- [ ] Pass server tests, synced workspace write probe and paired preflight; record GPU identity and memory/runtime.
+- [ ] Train fresh **T=250 then T=500**, each with a 2k stability preview and matched **10k / 320,000-presentation** confirmation. Reuse the completed T=1000 model; retain 2k/5k/10k plus current checkpoints.
+- [ ] Evaluate 1,000 images per model with the fixed validation protocol. Save schedules/SNR, configs, losses, native grids and FID/IS versus sampling time under `runs/stage3/3G/`.
+- [ ] Review quality/cost, record the selected full configuration and update the ledger before 3H. Keep test data unused.
 
 **3H - equal presentations:** define the confirmation budget `P = incoming updates x incoming effective batch`. With the default 10k and batch 32, **P=320,000**, giving **10k / 5k / 2.5k optimizer updates** for batches **32 / 64 / 128**; screening similarly uses 64,000 presentations. Align validation/checkpoint positions by presentations. Keep the EMA averaging horizon constant in images (`decay_B = decay_ref^(B/B_ref)`), rather than accidentally changing smoothing with update frequency. Do not scale learning rate in this batch-only comparison.
 
