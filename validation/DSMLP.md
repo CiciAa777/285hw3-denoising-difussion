@@ -276,9 +276,17 @@ baseline, data, all metrics/curves/grids/manifests and recovery backups remain. 
 and large checkpoint hashes were checked before/after and are unchanged. Audit:
 [stage3f_storage_cleanup.json](stage3f_storage_cleanup.json).
 
-## Stage 3F: dropout tuning
+## Stage 3F: dropout tuning - running
 
-The prepared worker is `python -m histoddpm.dropout_study`. It reads the completed 3E
+Launched December 3, 2026, around **12:42 PST** as **`xix015-hw3-stage3f`**, code
+`4720f76`, node `its-dsmlp-n03.ucsd.edu`, Blackwell MIG 1g.24gb medium GPU. All **42
+server tests passed**, workspace write/sync probe passed, and dropout-0 preflight passed
+at **0.0716 s/update**, **1.08 GiB** peak CUDA allocation, microbatch 16 / accumulation 2.
+Training was verified at update 145 at 12:43 PST. Dropout 0.2 runs after dropout-0 evaluation.
+See [launch metadata](stage3f_launch.json) and [preflight](stage3f_preflight_dropout0.json).
+The completed 3E pod record was removed for admission quota; persistent results remain intact.
+
+The active worker is `python -m histoddpm.dropout_study`. It reads the completed 3E
 selection, reuses dropout 0.1, and trains dropout 0/0.2 sequentially from scratch, holding
 64px, linear T=1000, base 64, time embedding 64 -> 256, LR 2e-4, batch 32 and EMA 0.999 fixed.
 Each stable alternative gets a 2k preview, 10k total updates and 1,000-image validation evaluation.
@@ -286,6 +294,12 @@ Compact checkpoints and synced atomic logs/status remain enabled. All **42 local
 Outputs are `runs/stage3/3F/`: phase status, per-trial configs/preflight/checkpoints/losses/samples,
 comparison CSV/figures/native grids, and a provisional choice requiring final visual review.
 No 3G launch or test evaluation is included. The optional dropout 0.3 is not used for linear.
+
+```bash
+kubectl get pod xix015-hw3-stage3f
+cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3F/status.json
+tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3F/dropout_0p0/losses.csv
+```
 
 ```bash
 kubectl get pod xix015-hw3-stage3e

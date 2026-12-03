@@ -4,10 +4,10 @@
 | --- | --- | --- |
 | 1. Implement baseline - complete | Build and test the data pipeline, DDPM, U-Net, training, and sampling | Working small-scale run and explicit baseline configuration |
 | 2. Train and evaluate - complete | Train the 64 x 64 baseline; log losses, save models, generate images, compute metrics | Checkpoints, loss curves, 1,000 generated images, validation FID/IS |
-| 3. Tune sequentially - 3A-3E complete | Storage cleanup complete; prepare dropout tuning in 3F | Validated configuration after each stage, comparison tables/grids, quality and compute analysis |
+| 3. Tune sequentially - 3A-3E complete, 3F running | Compare dropout 0/0.1/0.2 on selected 3E settings; storage cleanup complete | Validated configuration after each stage, comparison tables/grids, quality and compute analysis |
 | 4. Prepare report results | Freeze model choices, compute final test scores, collect figures and experiment notes | Results package ready for a two-page NeurIPS report; no report document required |
 
-**Status, December 3, 2026:** **3E is complete and reviewed.** FID/IS: small **205.51 / 2.9146**, current **147.13 / 3.2466**, large **144.36 / 3.3341**. Large has the best observed FID, but its **1.88% gain**, similar native grids and **2.35x / 1.94x** training/sampling cost favor retaining the current model under the predeclared close-result rule. Full selection is `best_after_3E.json`. Cleanup removed **30 redundant checkpoints, freeing 4.85 GiB**, with final model hashes unchanged. **3F is being prepared** on selected base 64; **42 local tests passed**. Test metrics remain unused. See [3E results](validation/stage3e_results.md).
+**Status, December 3, 2026:** **3E is complete and reviewed.** FID/IS: small **205.51 / 2.9146**, current **147.13 / 3.2466**, large **144.36 / 3.3341**. Large has the best observed FID, but its **1.88% gain**, similar grids and higher cost favor retaining current base 64 under the predeclared close-result rule. Cleanup freed **4.85 GiB**, preserving protected model hashes/results. **3F is training** in `xix015-hw3-stage3f`: dropout 0 first, 0.2 queued, 0.1 control reused. **42 server tests passed**; preflight/storage probe passed. Test metrics remain unused. See [3E results](validation/stage3e_results.md) and [3F launch](validation/stage3f_launch.json).
 
 | Execution order | Current work / next action |
 | --- | --- |
@@ -19,10 +19,10 @@
 | Complete: 3D | Both schedules evaluated at 10k with 1,000 images; retain linear after FID/IS and native-grid review. Full config saved in `best_after_3D.json`. |
 | Complete: 3E | All three capacities evaluated at 10k; native grids reviewed. Retain base 64 under the plan's small-difference/cost rule; record large's nominal FID win. |
 | Complete: storage cleanup | 30 non-milestone files removed, 4.85 GiB freed; required checkpoints, baseline, dataset and results preserved. |
-| **Next: 3F** | Compare dropout 0/0.1/0.2 using the selected full config; reuse 0.1 and train 0/0.2 at matched budgets. |
+| **Running: 3F** | Dropout 0 is training; 0.2 follows its evaluation automatically. Reuse 0.1 and hold selected settings fixed; each stable alternative gets a 2k preview, 10k total and 1,000-image evaluation. |
 | Planned: 3G | After 3F selection, compare T=250/500/1000 with other selected settings fixed. |
 
-Raw completed worker records are preserved; each stage's `post_run_review.json` records the subsequent review. **Live 3E phase status is `runs/stage3/3E/status.json`**, with `3E/console.log` and per-trial `small_32/` / `large_128/` loss logs. All models retain **T=1,000 diffusion steps**, separate from optimizer-update counts.
+Raw completed worker records are preserved; each stage's `post_run_review.json` records the subsequent review. **Live 3F status is `runs/stage3/3F/status.json`**, with `3F/console.log` and `dropout_0p0/` / `dropout_0p2/` loss logs. All models retain **T=1,000 diffusion steps**, separate from optimizer-update counts.
 
 **Verified data:** reuse `data/histopathology/`: **5,179 PNG images, all 256 x 256 RGB**, all successfully decoded, with no exact file or decoded-pixel duplicates. The images occupy 527,968,015 bytes (about 504 MiB). Patient/slide identities and diagnostic labels are not established. Existing [audit](data/inspection/dataset_audit.json), [manifest](data/inspection/dataset_manifest.json), and [contact sheet](data/inspection/real_image_contact_sheet.png) document the completed inspection. No further dataset download or repeated inspection is planned. [Dataset source](https://www.kaggle.com/datasets/rushilprajapati/data-final).
 
@@ -145,7 +145,7 @@ Each unchecked row requires a controlled comparison, saved evidence, and a recor
 | [x] **3C** | Resolution: **64 x 64, 128 x 128** | Complete: matched 10k comparison, metrics, losses, native-grid review, and cost saved. Select **64px**: FID 147.13 vs 159.72; 128px is about 3.4 times more expensive. IS 3.2466 vs 3.3326 and finer 128px textures do not outweigh FID/cost. |
 | [x] **3D** | Noise schedule: **linear, cosine** | Complete: matched 10k metrics, schedule/SNR plots, losses, runtime and native-grid review saved. Retain **linear**, FID/IS **147.13 / 3.2466** versus cosine **184.02 / 3.2198**. Definition follows the [authors' cosine implementation](https://github.com/openai/improved-diffusion/blob/main/improved_diffusion/gaussian_diffusion.py). |
 | [x] **3E** | U-Net capacity: base channels **32 / 64 / 128** | Complete at 10k: FID **205.51 / 147.13 / 144.36**. Large is nominally best, but the gain is small and grids similar at higher cost; retain current base 64 per the close-result rule. Full results/selection recorded. |
-| [ ] **3F - next** | Dropout: **0, 0.1, 0.2**; optional **0.3 if cosine was selected** | Reuse 3E's selected model at dropout 0.1; train controlled 0/0.2 alternatives at the same budget. Select using FID, IS, grids and cost. Current selected schedule is linear, so 0.3 is unnecessary. |
+| [ ] **3F - running** | Dropout: **0, 0.1, 0.2**; optional **0.3 if cosine was selected** | Selected model at dropout 0.1 is reused; dropout 0 is training and 0.2 is queued at matched budgets. Select using FID, IS, grids and cost. Linear is selected, so 0.3 is unused. |
 | [ ] **3G** | Diffusion length: **T=250, 500, 1000** | Can fewer trained diffusion steps preserve quality while reducing sampling cost? Reconstruct comparable schedules as below; train each T separately. Deliver cumulative-noise/SNR checks, quality versus sampling-time table, grids, and selected T. T is diffusion timesteps, distinct from optimizer updates such as 5k. |
 | [ ] **3H** | Effective batch: **32, 64, 128** | How does batch affect quality at equal image exposure? Use gradient accumulation as needed, hold learning rate fixed, and match image presentations as below. Deliver metrics versus images seen, update counts, runtime/memory, grids, and selected batch. |
 
@@ -183,11 +183,12 @@ Runtime caveat: 3D uses RTX A5000, whereas the reused linear model used Blackwel
 - [x] Finish/evaluate base-128 at **10k**, after validated recovery: **FID 144.3620, IS 3.3341**, training **2024.1 s**, sampling **2494.9 s**. All capacities receive **320,000 presentations**.
 - [x] Review native grids, FID/IS and cost; retain base 64 under the close-result rule. Save all measurements and `best_after_3E.json`, including the large model's lower observed FID. Test metrics remain unused.
 
-### 3F - next: dropout tuning after 3E and storage check
+### 3F - running after 3E and storage cleanup
 
 - [x] Review 3E and carry forward selected **64px, linear, base 64, LR 2e-4, EMA 0.999, T=1000, batch 32, 10k** configuration. Preserve original baseline and large model as references.
 - [x] Complete authorized storage cleanup: remove **30** unneeded intermediate files, free **4.85 GiB**, and verify protected final hashes. Preserve 2k/5k/10k, latest/resume, dataset, configs, scores, curves and grids/manifests. Audit: `validation/stage3f_storage_cleanup.json`.
 - [x] Implement dropout-only orchestration and plotting/metric labels; **42 local tests passed**, including selected-capacity preservation and matched-budget control reuse.
+- [x] Launch `xix015-hw3-stage3f` on the original Blackwell MIG node; **42 server tests** and workspace sync/preflight passed. Dropout-0 preflight: **0.0716 s/update**, **1.08 GiB** peak CUDA allocation; microbatch 16 / accumulation 2.
 - [ ] Reuse the selected **dropout 0.1** model as control. Train **0 and 0.2** from scratch through 2k stability pilots to matched **10k** budgets, using compact checkpoint retention. Optional **0.3** applies only to a selected cosine schedule; currently linear is retained.
 - [ ] Evaluate 1,000 samples per confirmed alternative with unchanged validation FID/IS counts/preprocessing. Compare grids, quality and compute; save `runs/stage3/3F/` outputs and the best full configuration before 3G.
 
@@ -217,7 +218,7 @@ This preserves the T=1000 reference and matches terminal SNR across T. Check pos
 | 3C | Retain 64px; `best_after_3C.json` | 147.13 | 3.2466 | 0.00 / 0.00 | Complete; 128px FID 159.72, ~3.4x cost |
 | 3D | Retain linear; `best_after_3D.json` | 147.13 | 3.2466 | 0.00 / 0.00 | Complete; cosine FID 184.02, IS 3.2198 |
 | 3E | Retain base 64; `best_after_3E.json` | 147.13 | 3.2466 | 0.00 / 0.00 | Large nominal FID 144.36; small gain/higher cost, similar grids |
-| 3F | Preparing; selection pending | -- | -- | -- | Dropout 0/0.1/0.2 on selected 3E config; cleanup complete |
+| 3F | Running; selection pending | -- | -- | -- | Dropout 0 training, 0.2 queued, 0.1 reused; cleanup complete |
 | 3G | Planned after 3F | -- | -- | -- | Carry forward best 3F config |
 | 3H | Pending | -- | -- | -- | Carry forward best 3G config |
 | Final selected model | Pending final training | -- | -- | -- | Compare with original baseline |
