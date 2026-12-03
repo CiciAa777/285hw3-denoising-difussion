@@ -1,0 +1,23 @@
+[
+  {
+    "timesteps": 250,
+    "terminal_alpha_bar": 4.0358296246267855e-05,
+    "terminal_snr": 4.035992606077343e-05,
+    "max_beta": 0.07751934230327606,
+    "matched_reference_points": true
+  },
+  {
+    "timesteps": 500,
+    "terminal_alpha_bar": 4.0358296246267855e-05,
+    "terminal_snr": 4.035992606077343e-05,
+    "max_beta": 0.03958047926425934,
+    "matched_reference_points": true
+  },
+  {
+    "timesteps": 1000,
+    "terminal_alpha_bar": 4.0358296246267855e-05,
+    "terminal_snr": 4.035992606077343e-05,
+    "max_beta": 0.019999999552965164,
+    "matched_reference_points": true
+  }
+]

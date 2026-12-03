@@ -309,3 +309,30 @@ tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-di
 
 
 **3F completed at 13:54 PST on December 3.** Dropout 0/0.1/0.2 FID is **142.58 / 147.13 / 146.11**, IS **3.3184 / 3.2466 / 3.3093**. All native grids reviewed. Retain 0.1 under the predeclared small-difference rule; explicitly record 0 as nominal winner (3.09% FID gain). See [full results](stage3f_results.md), [CSV](stage3f_results.csv), and [selection](stage3f_selection.json). Both alternatives completed 10k training and 1,000-image validation evaluation; no failed trials or test metrics. Next: 3G with the complete selected configuration.
+
+
+## Stage 3G: diffusion timesteps - running
+
+Launched December 3, 2026, around **13:57 PST** as `xix015-hw3-stage3g`, code
+`aff1350`, original node `its-dsmlp-n03.ucsd.edu`, Blackwell MIG 1g.24gb medium GPU.
+All **48 server tests** passed; the 8 MiB write/fsync probe and control/T=250 preflight
+passed. T=250 training was verified at **99 updates, 13:58:18 PST**. Preflight measured
+**0.0736 s/update**, **1.11 GiB** peak CUDA allocation, microbatch 16 / accumulation 2.
+See [launch](stage3g_launch.json), [preflight](stage3g_preflight_t250.json), and
+[schedule checks](stage3g_schedule_checks.json). The completed 3F pod record was removed
+for admission quota; persistent results/checkpoints remain intact. No further files were deleted.
+
+The worker is `python -m histoddpm.timesteps_study`, reading completed
+`runs/stage3/best_after_3F.json`. It reuses T=1000, then trains fresh T=250 and T=500
+sequentially: 2k stability preview, 10k confirmation and 1,000-image validation evaluation.
+Other settings stay **64px, linear, base 64, dropout 0.1, LR 2e-4, batch 32, EMA 0.999**.
+All schedules have terminal alpha-bar **4.03583e-5** and SNR **4.03599e-5**, matching
+reference noise levels and preserving exact legacy T=1000 buffers. See [method](stage3g_method.md).
+All outputs are under `runs/stage3/3G/`, using compact milestone/resume checkpoints.
+The worker stops for visual review before 3H; no test evaluation is launched.
+
+```bash
+kubectl get pod xix015-hw3-stage3g
+cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3G/status.json
+tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3G/timesteps_250/losses.csv
+```
