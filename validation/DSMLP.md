@@ -114,10 +114,44 @@ Full measurements and interpretation are in [stage3_results.md](stage3_results.m
 
 This is one sequential batch job, not parallel training trials. Its primary process exits when the
 study finishes (or fails), releasing its GPU allocation. The test split and 128-pixel experiment
-are not used by this job. From an interactive DSMLP login shell:
+are not used by this job. The completed pod record was subsequently removed when launching 3C
+because DSMLP's admission quota still counted it. Persistent results/checkpoints were retained.
+Read the completed records from the login shell:
 
 ```bash
-kubectl get pod xix015-hw3-stage3
 cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/status.json
 cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/post_run_review.json
+```
+
+## Stage 3C: both resolutions - running
+
+Launched December 2, 2026, around 19:42 PST as **`xix015-hw3-stage3c`**, code commit
+`e7816b4`, node `its-dsmlp-n03.ucsd.edu`, medium GPU selector `gpu-class=medium`.
+Resources/image match the baseline. All **28 tests passed** on the server.
+The measured GPU is RTX PRO 6000 Blackwell Max-Q MIG 1g.24gb.
+
+The saved 64px, 10k baseline (FID 147.13, IS 3.2466) is reused as the control. The new
+128px model changes only image size, retaining LR 2e-4, channels [64,128,128,256], dropout
+0.1, EMA 0.999, linear T=1000, microbatch 16 / accumulation 2, seeds, splits, and 10k updates.
+Its preflight passed at 0.277 seconds/update and 3.56 GiB peak CUDA allocation; these are
+synthetic measurements, not final runtime. Training was verified past update 100 at 19:43 PST.
+
+The worker trains to 2k, saves a 16-image stability preview, resumes to 10k, generates
+1,000 images, computes fixed-protocol validation FID/IS, and exports a comparison table,
+loss curves, and native-resolution grids. It exits after completion/failure. It does not
+evaluate the test set or launch 3D. See [launch metadata](stage3c_launch.json) and
+[preflight measurements](stage3c_preflight.json).
+
+Inside the container, the project is `/home/xix015/285hw3-denoising-difussion`.
+Important files under `runs/stage3/3C/`:
+
+- `status.json`, `console.log`, `tests.log`, `study_config.json`, `preflight_128.json`.
+- `resolution_64/`: reused-control config, checkpoint identity, scores, and curves.
+- `resolution_128/`: new checkpoints, losses, preview, generated images, and scores.
+- On completion: `comparison.csv`, `figures/`, and `native_grids/`.
+
+```bash
+kubectl get pod xix015-hw3-stage3c
+cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/status.json
+tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/losses.csv
 ```

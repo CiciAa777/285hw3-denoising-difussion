@@ -1,0 +1,45 @@
+{
+  "stage": "3C",
+  "pod": "xix015-hw3-stage3c",
+  "requested_at_utc": "2026-12-03T03:42:16.866237+00:00",
+  "code_commit": "e7816b4",
+  "course": "ECE285_FA26_002",
+  "image": "ghcr.io/ucsd-ets/scipy-ml-notebook:2025.1-stable",
+  "node_selector": {
+    "gpu-class": "medium"
+  },
+  "resources": {
+    "requests": {
+      "nvidia.com/gpu": "1",
+      "cpu": "4",
+      "memory": "8Gi"
+    },
+    "limits": {
+      "nvidia.com/gpu": "1",
+      "cpu": "8",
+      "memory": "16Gi"
+    }
+  },
+  "worker": "cd \"$HOME/285hw3-denoising-difussion\" && mkdir -p runs/stage3/3C && export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 && python -m unittest discover -s tests -v > runs/stage3/3C/tests.log 2>&1 && python -u -m histoddpm.resolution_study > runs/stage3/3C/console.log 2>&1",
+  "resolutions": [
+    64,
+    128
+  ],
+  "control": "Reuse completed 64px, 10k baseline",
+  "new_training": "128px from scratch, 2k stability pilot then 10k total",
+  "evaluation": "1000 samples, FID 518/518, IS 1000, validation only; seed 2027, sample batch 16",
+  "outputs": "runs/stage3/3C/",
+  "test_split_used": false,
+  "quota_note": "Removed previously Succeeded xix015-hw3-stage3 pod record because admission counted it toward GPU quota; persistent results unchanged.",
+  "node": "its-dsmlp-n03.ucsd.edu",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition MIG 1g.24gb",
+  "tests_passed": 28,
+  "verified_phase": "training",
+  "verified_updates": 101,
+  "verified_at_pst": "2026-12-02 19:43:17 PST",
+  "microbatch": 16,
+  "accumulation": 2,
+  "parameters": 13045443,
+  "seconds_per_optimizer_update": 0.2765083178877831,
+  "peak_cuda_allocated_bytes": 3823655424
+}
