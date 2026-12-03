@@ -1,0 +1,66 @@
+{
+  "stage": "3E",
+  "pod": "xix015-hw3-stage3e",
+  "requested_at_utc": "2026-12-03T06:58:51.662264+00:00",
+  "code_commit": "48bafdb",
+  "source_selection_sha256": "c8ca7f1e18392c91147b231e451e7016499123d963afebbc4a79507e5c64b77e",
+  "course": "ECE285_FA26_002",
+  "image": "ghcr.io/ucsd-ets/scipy-ml-notebook:2025.1-stable",
+  "node_selector": {
+    "gpu-class": "medium"
+  },
+  "resources": {
+    "requests": {
+      "nvidia.com/gpu": "1",
+      "cpu": "4",
+      "memory": "8Gi"
+    },
+    "limits": {
+      "nvidia.com/gpu": "1",
+      "cpu": "8",
+      "memory": "16Gi"
+    }
+  },
+  "worker": "cd \"$HOME/285hw3-denoising-difussion\" && mkdir -p runs/stage3/3E && export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 && python -m unittest discover -s tests -v > runs/stage3/3E/tests.log 2>&1 && python -u -m histoddpm.capacity_study > runs/stage3/3E/console.log 2>&1",
+  "changed_factor": "base_channels",
+  "base_channels": [
+    32,
+    64,
+    128
+  ],
+  "channel_multipliers": [
+    1,
+    2,
+    2,
+    4
+  ],
+  "time_embedding_width": 64,
+  "time_dim": 256,
+  "image_size": 64,
+  "noise_schedule": "linear",
+  "learning_rate": 0.0002,
+  "dropout": 0.1,
+  "ema_decay": 0.999,
+  "effective_batch": 32,
+  "timesteps": 1000,
+  "max_updates_per_model": 10000,
+  "image_presentations_per_model": 320000,
+  "control": "Reuse selected 64-channel 10k model",
+  "new_training": "Sequential fresh base-32 then base-128 models; each stable alternative has a 2k preview then 10k total updates",
+  "evaluation": "1000 samples per model, FID 518/518, IS 1000; validation only, seed 2027, sample batch 16",
+  "outputs": "runs/stage3/3E/",
+  "test_split_used": false,
+  "node": "its-dsmlp-n03.ucsd.edu",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition MIG 1g.24gb",
+  "tests_passed": 35,
+  "verified_phase": "small_32 training",
+  "verified_updates": 100,
+  "verified_at_pst": "2026-12-02 22:59:39 PST",
+  "small_parameters": 3510371,
+  "current_parameters": 13045443,
+  "small_microbatch": 16,
+  "small_accumulation": 2,
+  "small_seconds_per_optimizer_update": 0.06518101207911968,
+  "small_peak_cuda_allocated_bytes": 545746432,
+  "large_trial_status": "Queued after small model training/evaluation; preflight occurs before its training"
+}

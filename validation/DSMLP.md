@@ -202,9 +202,19 @@ cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussio
 tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/losses.csv
 ```
 
-## Stage 3E: U-Net capacity comparison
+## Stage 3E: U-Net capacity comparison - running
 
-The next authorized worker is `python -m histoddpm.capacity_study`. It uses the selected
+Launched December 2, 2026, around **22:58 PST** as **`xix015-hw3-stage3e`**, code
+`48bafdb`, node `its-dsmlp-n03.ucsd.edu`, Blackwell MIG 1g.24gb medium GPU. All **35
+server tests passed**. Current/small preflight passed at microbatch 16 / accumulation 2:
+current **13,045,443 parameters**, **0.0753 s/update**; small **3,510,371 parameters**,
+**0.0652 s/update**, **0.51 GiB** peak CUDA allocation. Small training was verified at
+update 100 at 22:59 PST. Large preflight/training follow automatically after small evaluation.
+See [launch metadata](stage3e_launch.json), [current preflight](stage3e_preflight_current.json),
+and [small preflight](stage3e_preflight_small.json). The completed 3D pod record was removed
+for admission quota; all persistent results/checkpoints remain intact.
+
+The active worker is `python -m histoddpm.capacity_study`. It uses the selected
 64px linear configuration, reuses the 64-channel control, and trains base-32 and base-128
 alternatives sequentially with multipliers [1,2,2,4]. Time embedding stays 64 -> 256;
 other model/training/evaluation settings stay fixed. Each stable alternative receives a
@@ -214,3 +224,9 @@ Results live in `runs/stage3/3E/`, with `status.json`, `console.log`, `current_6
 `small_32/`, `large_128/`, and per-trial configs/preflight/checkpoints/losses/samples/metrics.
 Paired preflight measurements of all widths on the same GPU support the cost comparison.
 The worker does not launch 3F or evaluate test data.
+
+```bash
+kubectl get pod xix015-hw3-stage3e
+cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/status.json
+tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/small_32/losses.csv
+```

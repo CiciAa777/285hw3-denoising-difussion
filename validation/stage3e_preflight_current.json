@@ -1,0 +1,64 @@
+{
+  "environment": {
+    "python": "3.11.9 | packaged by conda-forge | (main, Apr 19 2024, 18:36:13) [GCC 12.3.0]",
+    "platform": "Linux-6.1.0-51-amd64-x86_64-with-glibc2.35",
+    "packages": {
+      "torch": "2.9.1+cu128",
+      "torchvision": "0.24.1+cu128",
+      "pytorch-ignite": "0.5.5",
+      "numpy": "1.26.4",
+      "Pillow": "10.4.0",
+      "scipy": "1.13.0",
+      "matplotlib": "3.8.4"
+    },
+    "cuda_build": "12.8",
+    "cudnn": 91002,
+    "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition MIG 1g.24gb",
+    "git_commit": "48bafdb1ec0837c962ca0fa826d7fca05fde11c0"
+  },
+  "config": {
+    "image_size": 64,
+    "channels": [
+      64,
+      128,
+      128,
+      256
+    ],
+    "res_blocks": 2,
+    "time_dim": 256,
+    "dropout": 0.1,
+    "timesteps": 1000,
+    "beta_start": 0.0001,
+    "beta_end": 0.02,
+    "learning_rate": 0.0002,
+    "adam_betas": [
+      0.9,
+      0.999
+    ],
+    "adam_eps": 1e-08,
+    "microbatch": 16,
+    "accumulation": 2,
+    "max_updates": 10000,
+    "grad_clip": 1.0,
+    "ema_decay": 0.999,
+    "amp": true,
+    "seed": 2026,
+    "validation_seed": 2029,
+    "validation_draws": 4,
+    "validation_every": 1000,
+    "checkpoint_every": 1000,
+    "log_every": 100,
+    "eval_batch_size": 16,
+    "num_workers": 2,
+    "cpu_threads": 4,
+    "time_embedding_width": 64
+  },
+  "kind": "synthetic throughput/memory check; no baseline checkpoint is saved",
+  "parameters": 13045443,
+  "seconds_per_optimizer_update": 0.07533654980361462,
+  "compute_only_10k_update_seconds": 753.3654980361462,
+  "full_sampler_image_count": 4,
+  "full_sampler_seconds": 7.482153153046966,
+  "peak_cuda_allocated_bytes": 1194485760,
+  "note": "Training estimate excludes data loading, validation, checkpointing and final generation. Sampling throughput depends on batch size."
+}
