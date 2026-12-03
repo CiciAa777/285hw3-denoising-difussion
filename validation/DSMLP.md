@@ -42,8 +42,9 @@ Supplemental diagnostics, each using 518 images per side and no test data:
   produces a native-versus-resized FID of 80.18. These are distinct protocols, are not additive, and
   do not replace the primary native-reference score for future resolution comparisons.
 
-The next planned work is matched 2k/5k/10k checkpoint evaluation, then bounded learning-rate tuning,
-with a 64-versus-128 experiment optional. Do not infer convergence or image novelty from MSE alone.
+The matched 2k/5k/10k checkpoint analysis and bounded learning-rate screening are now complete;
+see [Stage 3A/3B results](stage3_results.md). The next required comparison is 64 versus 128 pixels
+at learning rate 2e-4 and 10k updates. Do not infer convergence or image novelty from MSE alone.
 Native BLAS/LAPACK threads should be bounded along with PyTorch threads; the evaluation command
 was rerun with four native threads after detecting oversubscription. The generated images and
 metric definition were unchanged.
@@ -89,9 +90,16 @@ ECE285 workspace and reuse the existing repository, dataset, checkpoints, and fe
 
 Launched on December 2, 2026 (Pacific time) as `xix015-hw3-stage3`, using the same ECE285 workspace,
 medium-GPU resource request, image, and evaluation protocol. All 24 tests at launch passed on DSMLP.
-The worker starts with the saved 5k checkpoint, then 2k, reusing the completed 10k evaluation.
-It next screens `1e-4` and `4e-4` at 2k against the existing `2e-4` reference. At most one alternative
-is provisionally promoted to 10k under the recorded heuristic; visual review is still required.
+The worker evaluated the saved 5k checkpoint, then 2k, reusing the completed 10k evaluation.
+It then screened `1e-4` and `4e-4` at 2k against the existing `2e-4` reference. The recorded
+heuristic allowed at most one alternative to proceed to 10k, followed by visual review.
+
+**Completed December 2 at 19:03 PST:** pod Succeeded/Completed, exit code 0, zero restarts.
+The 2k FID/IS results are 310.05/1.2197 for the 2e-4 control, 331.16/1.1656 for 1e-4,
+and 295.77/1.2472 for 4e-4. Neither alternative met the 5% FID promotion gate; no 10k
+alternative was trained. Saved grids and losses have subsequently been reviewed. Retain
+the original 2e-4, 10k model (FID 147.13, IS 3.2466); 3C has not been launched.
+Full measurements and interpretation are in [stage3_results.md](stage3_results.md).
 
 - [Study configuration](stage3_config.json): fixed controls, sample counts, and promotion rule.
 - [Study environment](stage3_environment.json): actual GPU and package versions at launch.
@@ -100,6 +108,9 @@ is provisionally promoted to 10k under the recorded heuristic; visual review is 
 - `runs/stage3/progression/`: 2k/5k/10k tables, metric curves, and aligned grids.
 - `runs/stage3/screening.csv`: bounded learning-rate pilot results.
 - `runs/stage3/selection.json`: screening/confirmation outcomes and visual-review requirement.
+- `runs/stage3/3A/` and `3B/`: organized result bundles, including per-trial loss curves.
+- `runs/stage3/summary.csv` and `best_after_3A.json` / `best_after_3B.json`: retained full configuration and cumulative selections.
+- `runs/stage3/post_run_review.json`: subsequent completed qualitative review. Raw worker status/selection flags are preserved as generated.
 
 This is one sequential batch job, not parallel training trials. Its primary process exits when the
 study finishes (or fails), releasing its GPU allocation. The test split and 128-pixel experiment
@@ -108,4 +119,5 @@ are not used by this job. From an interactive DSMLP login shell:
 ```bash
 kubectl get pod xix015-hw3-stage3
 cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/status.json
+cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/post_run_review.json
 ```

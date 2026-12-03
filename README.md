@@ -153,6 +153,20 @@ Existing compatible finished phases are reused. If sampling was interrupted befo
 was written, the driver stops and preserves that partial directory rather than overwriting it.
 Launch this command as a DSMLP batch job to release the GPU when it exits.
 
+Stage 3C compares both resolutions, reusing the completed 64px, 10k reference:
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 python -u -m histoddpm.resolution_study
+```
+
+The worker checks the reference checkpoint/split, measures 128px memory/throughput, trains
+128px to 2k, saves a 16-image stability preview, then resumes to 10k. The resolved configuration
+differs only in resolution; an out-of-memory preflight may reduce microbatch while preserving
+effective batch 32. It generates/evaluates 1,000 images at 10k with the unchanged validation
+protocol, exports loss curves, a two-resolution comparison and native-resolution grids, then
+exits to release the GPU. It never evaluates the test set or launches 3D.
+Results and phase status are under `runs/stage3/3C/`; use a batch pod for this command.
+
 Compare 2k/5k/10k before adding training. Write the bounded learning-rate and optional resolution configs:
 
 ```bash
