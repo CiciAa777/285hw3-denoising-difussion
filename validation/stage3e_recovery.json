@@ -1,6 +1,6 @@
 {
   "stage": "3E",
-  "status": "prepared_retry_after_log_rewrite",
+  "status": "running",
   "diagnosis": "NFS disk quota exceeded; storage probe returned Disk quota exceeded; original pod exit code 1.",
   "original_pod": "xix015-hw3-stage3e",
   "original_failure_time_utc": "2026-12-03T07:41:24Z",
@@ -104,11 +104,11 @@
     "fid": 205.5094543971345,
     "inception_score": 2.9145625500358228
   },
-  "next_requested_stage": "3G after 3E completion/validation selection; 3F deferred, dropout remains 0.1",
+  "next_requested_stage": "Finish 3E validation/selection, check storage and remove unneeded intermediates, then 3F dropout 0/0.1/0.2; 3G follows 3F.",
   "test_split_used": false,
-  "recovery_pod": "xix015-hw3-stage3e-recovery",
-  "recovery_code_commit": "75820c4",
-  "requested_at_utc": "2026-12-03T08:14:32.763844+00:00",
+  "recovery_pod": "xix015-hw3-stage3e-recovery2",
+  "recovery_code_commit": "7929924",
+  "requested_at_utc": "2026-12-03T08:21:53.895697+00:00",
   "requested_node": "its-dsmlp-n03.ucsd.edu",
   "resources": {
     "requests": {
@@ -122,12 +122,23 @@
       "memory": "16Gi"
     }
   },
-  "worker": "cd \"$HOME/285hw3-denoising-difussion\" && export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 && python -m unittest discover -s tests -v > runs/stage3/3E/tests.log 2>&1 && python -u -m histoddpm.capacity_study > runs/stage3/3E/console.log 2>&1",
+  "worker": "cd \"$HOME/285hw3-denoising-difussion\" && export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 && python -m unittest discover -s tests -v > runs/stage3/3E/tests.log 2>&1 && dd if=/dev/zero of=runs/stage3/3E/quota_probe_8mb_pod.tmp bs=1M count=8 conv=fsync status=none && unlink runs/stage3/3E/quota_probe_8mb_pod.tmp && python -u -m histoddpm.capacity_study > runs/stage3/3E/console.log 2>&1",
   "first_recovery_attempt": {
     "pod": "xix015-hw3-stage3e-recovery",
     "tests_passed": 38,
     "result": "Failed before new updates when reopening the original loss CSV: Errno 122. Checkpoint stayed at 6000."
   },
   "additional_fix": "Fresh synced CSV inode replaces old log atomically; exact old rows preserved and compared byte-for-byte. Logs are synced before publishing checkpoints.",
-  "preserved_loss_log": "runs/stage3/3E/large_128/losses_before_recovery_20261203.csv"
+  "preserved_loss_log": "runs/stage3/3E/large_128/losses_before_recovery_20261203.csv",
+  "server_tests_passed": 39,
+  "verified_resumed_update": 6128,
+  "verified_at_pst": "2026-12-03 00:22:43 PST",
+  "workspace_sync_probe_passed": true,
+  "resumed_on_original_node": true,
+  "large_parameters": 50436995,
+  "remaining_work": "Large model to 10k, generate/evaluate 1000 images and select capacity; check storage/clean unneeded intermediates, then run 3F.",
+  "storage_fix_verified_at_real_checkpoint": 7000,
+  "latest_alias_verified": true,
+  "retention_verified": true,
+  "storage_cleanup_authorization": "User authorized deleting unneeded intermediates after 3E. Preserve analysis milestones, current resume, original baseline reference, dataset and evaluation/report assets."
 }

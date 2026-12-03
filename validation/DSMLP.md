@@ -239,12 +239,29 @@ latest aliasing, and opt-in retention of 2k/5k/10k plus the current resume check
 Scientific configuration, optimizer/EMA/scaler/RNG state and the 10k budget remain unchanged.
 See [recovery metadata](stage3e_recovery.json). The loss log ended at 5999 while the verified
 checkpoint records 6000; retain that missing row rather than inventing its loss.
-User-directed next stage is **3G after complete 3E selection**; **3F is deferred**, dropout 0.1.
+The authorized next steps are **complete 3E selection -> check storage/remove unneeded
+intermediates -> 3F dropout tuning**. Compare 0/0.1/0.2 at the selected capacity, preserving
+the other settings. 3G remains after 3F in the roadmap.
 
 The first recovery pod passed 38 server tests but stopped before new updates while reopening
 the old loss CSV (Errno 122). Fresh-file writes/syncs succeeded. Its exact rows were preserved
 and published through a fresh inode; resume now rewrites CSV atomically and syncs logs before
 checkpoint publication. The expanded suite passes **39 local tests**. The 6k state is unchanged.
+
+**Recovery resumed at 00:22 PST:** `xix015-hw3-stage3e-recovery2` is running on the original
+`its-dsmlp-n03.ucsd.edu` medium GPU. All **39 server tests passed**, an 8 MiB workspace write
+was synced successfully inside the pod, and training was verified past update **6128**.
+The completed small-model score/manifest are reused. The large model retains **50,436,995
+parameters**, fixed 64 -> 256 time embedding and its original hyperparameters. A new 7k
+checkpoint was subsequently published successfully, latest aliases it, and retention kept
+the required 2k/5k plus current checkpoint. Large-model evaluation/selection is still pending;
+3F has not started. Preserve required models/results while cleaning storage after 3E.
+
+```bash
+kubectl get pod xix015-hw3-stage3e-recovery2
+cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/status.json
+tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/large_128/losses.csv
+```
 
 ```bash
 kubectl get pod xix015-hw3-stage3e
