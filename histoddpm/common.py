@@ -84,7 +84,8 @@ def save_grid(images, path, columns=4):
 def build_model(config):
     from .unet import UNet
     return UNet(channels=config["channels"], res_blocks=config["res_blocks"],
-                time_dim=config["time_dim"], dropout=config["dropout"])
+                time_dim=config["time_dim"], dropout=config["dropout"],
+                time_embedding_width=config.get("time_embedding_width"))
 
 
 def build_diffusion(config):

@@ -163,7 +163,7 @@ cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussio
 tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/losses.csv
 ```
 
-## Stage 3D: selected configuration plus noise schedule - running
+## Stage 3D: selected configuration plus noise schedule - complete
 
 Launched December 2, 2026, around **22:24 PST** as **`xix015-hw3-stage3d`**, code
 `59d9607`, node `its-dsmlp-n30.ucsd.edu`, RTX A5000 medium GPU. All **32 server tests
@@ -190,8 +190,27 @@ The reused linear control was trained/sampled on Blackwell MIG 1g.24gb. The new 
 run uses RTX A5000, so annotate GPU identity and do not interpret runtime differences as
 solely a schedule effect. Hyperparameters, image exposure and metric protocol are matched.
 
+**Completed December 2 at 22:50 PST:** cosine FID/IS **184.02 / 3.2198**, versus linear
+**147.13 / 3.2466**. Native grids reviewed; retain linear at 64px. Full record:
+[results](stage3d_results.md), [raw metrics](stage3d_results.csv),
+[selected configuration](stage3d_selection.json). Runtime selection is
+`runs/stage3/best_after_3D.json`, the required input to 3E.
+
 ```bash
 kubectl get pod xix015-hw3-stage3d
 cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/status.json
 tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/losses.csv
 ```
+
+## Stage 3E: U-Net capacity comparison
+
+The next authorized worker is `python -m histoddpm.capacity_study`. It uses the selected
+64px linear configuration, reuses the 64-channel control, and trains base-32 and base-128
+alternatives sequentially with multipliers [1,2,2,4]. Time embedding stays 64 -> 256;
+other model/training/evaluation settings stay fixed. Each stable alternative receives a
+2k stability pilot and 10k total updates, followed by 1,000-image validation evaluation.
+All 35 local tests passed, including fixed embedding/control preservation and matched budgets.
+Results live in `runs/stage3/3E/`, with `status.json`, `console.log`, `current_64/`,
+`small_32/`, `large_128/`, and per-trial configs/preflight/checkpoints/losses/samples/metrics.
+Paired preflight measurements of all widths on the same GPU support the cost comparison.
+The worker does not launch 3F or evaluate test data.

@@ -180,6 +180,20 @@ protocol. Outputs include schedule/SNR plots, losses, metrics, runtime and grids
 `runs/stage3/3D/`. Legacy configs without `noise_schedule` retain the original linear behavior.
 This worker does not launch 3E; its final schedule selection still requires visual review.
 
+After reviewing 3D and saving `runs/stage3/best_after_3D.json`, run the bounded 3E capacity study:
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 python -u -m histoddpm.capacity_study
+```
+
+The selected 64-channel model is reused. The worker measures all three capacities on the same
+GPU, then trains base-32 and base-128 models sequentially, each with a 2k stability preview and
+10k total updates before 1,000-image evaluation. Channel multipliers remain [1,2,2,4]; sinusoidal
+input width 64 and time-MLP output width 256 stay fixed independently of convolutional capacity.
+Other settings come from the complete 3D selection. Output is `runs/stage3/3E/`, including
+phase status, per-trial configs/preflight/checkpoints/losses/samples, metrics and comparison grids.
+No 3F run or test evaluation is launched. Legacy models retain their original embedding shapes.
+
 Compare 2k/5k/10k before adding training. Write the bounded learning-rate and optional resolution configs:
 
 ```bash

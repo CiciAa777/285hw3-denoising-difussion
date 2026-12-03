@@ -62,12 +62,17 @@ class Attention(nn.Module):
 
 
 class UNet(nn.Module):
-    def __init__(self, channels=(64, 128, 128, 256), res_blocks=2, time_dim=256, dropout=0.1):
+    def __init__(self, channels=(64, 128, 128, 256), res_blocks=2, time_dim=256, dropout=0.1,
+                 time_embedding_width=None):
         super().__init__()
         if not channels or any(c <= 0 for c in channels) or channels[0] % 2 or res_blocks < 1:
             raise ValueError("Channels must be positive, base width even, and at least one block is required")
         self.factor = 2 ** (len(channels)-1)
-        self.time = TimeEmbedding(channels[0], time_dim)
+        # Keep legacy shapes by default; capacity studies pin this independently of base channels.
+        embedding_width = channels[0] if time_embedding_width is None else time_embedding_width
+        if embedding_width < 2 or embedding_width % 2:
+            raise ValueError("Time embedding input width must be positive and even")
+        self.time = TimeEmbedding(embedding_width, time_dim)
         self.input = nn.Conv2d(3, channels[0], 3, padding=1)
         self.encoder, self.down = nn.ModuleList(), nn.ModuleList()
         current = channels[0]
