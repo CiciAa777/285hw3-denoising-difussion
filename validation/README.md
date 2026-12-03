@@ -1,6 +1,7 @@
 # Local verification and remaining GPU check
 
-The implementation is ready for the DSMLP preflight. Full baseline training has not run.
+The local checks below are complete. Subsequently, all 22 tests and the GPU preflight passed
+on DSMLP, and baseline training was launched. See [DSMLP.md](DSMLP.md) for that run record.
 
 Checks completed locally on December 2, 2026:
 
@@ -34,7 +35,5 @@ $env:PYTHONPATH = (Join-Path (Get-Location) '.localdeps')
 Diagnostic artifacts remain locally under `runs/diagnostic_local/` and are excluded from Git.
 The compact machine-readable verification record is in `local_checks.json`.
 
-Still required on DSMLP: run `python -m histoddpm.preflight` and the test suite using the server's
-compatible torch/torchvision environment. Actual CUDA AMP behavior, GPU VRAM, and GPU throughput
-have not been measured locally. Select a fitting microbatch while keeping effective batch 32.
-Then use the README's 2k pilot command. No 2k/5k/10k baseline checkpoint exists yet.
+These local checks do not establish CUDA behavior. The subsequent DSMLP record supplies the actual
+CUDA/GPU test results and throughput measurement; the unchanged effective batch size is 32.

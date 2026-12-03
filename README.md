@@ -1,7 +1,8 @@
 # Histopathology DDPM (ECE285)
 
 A scratch-built, unconditional DDPM following [Ho et al. (2020)](https://arxiv.org/abs/2006.11239).
-The experiment roadmap is in [plan.md](plan.md). Full baseline training has **not** been started.
+The experiment roadmap is in [plan.md](plan.md). The baseline has now been launched on DSMLP;
+see [the DSMLP run record](validation/DSMLP.md) for its configuration, checks, and monitoring commands.
 
 The baseline uses 64-pixel RGB images, channels `[64,128,128,256]`, two residual blocks per level,
 time embeddings, bottleneck attention, a 1,000-step linear schedule, epsilon-MSE, Adam at `2e-4`,

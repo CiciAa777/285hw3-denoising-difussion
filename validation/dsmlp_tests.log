@@ -1,0 +1,27 @@
+test_incompatible_real_references_are_rejected (test_analysis.AnalysisTests.test_incompatible_real_references_are_rejected) ... ok
+test_loss_curves_export_without_validation_rows (test_analysis.AnalysisTests.test_loss_curves_export_without_validation_rows) ... ok
+test_disjointness_and_path_validation (test_data.DataTests.test_disjointness_and_path_validation) ... ok
+test_prefetch_independent_resume_order (test_data.DataTests.test_prefetch_independent_resume_order) ... ok
+test_shape_range_and_deterministic_augmentation (test_data.DataTests.test_shape_range_and_deterministic_augmentation) ... ok
+test_split_membership_and_hash_verification (test_data.DataTests.test_split_membership_and_hash_verification) ... ok
+test_final_reverse_step_does_not_add_noise (test_diffusion.DiffusionTests.test_final_reverse_step_does_not_add_noise) ... ok
+test_full_chain_seed_and_mode_restore (test_diffusion.DiffusionTests.test_full_chain_seed_and_mode_restore) ... ok
+test_oracle_reconstruction_and_posterior (test_diffusion.DiffusionTests.test_oracle_reconstruction_and_posterior) ... ok
+test_schedule_and_forward_noise_moments (test_diffusion.DiffusionTests.test_schedule_and_forward_noise_moments) ... ok
+test_changed_content_and_unsafe_paths_are_rejected (test_download_data.ExtractionTests.test_changed_content_and_unsafe_paths_are_rejected) ... ok
+test_only_expected_collection_is_extracted_and_verified (test_download_data.ExtractionTests.test_only_expected_collection_is_extracted_and_verified) ... ok
+test_balanced_one_hot_is (test_evaluation.EvaluationTests.test_balanced_one_hot_is) ... ok
+test_identical_features_and_identical_distributions (test_evaluation.EvaluationTests.test_identical_features_and_identical_distributions) ... ok
+test_refuses_logits_and_mismatched_counts (test_evaluation.EvaluationTests.test_refuses_logits_and_mismatched_counts) ... ok
+test_pool_features_and_probabilities_use_one_backbone (test_evaluation.ExtractorTests.test_pool_features_and_probabilities_use_one_backbone) ... ok
+test_baseline_forward_backward (test_model.ModelTests.test_baseline_forward_backward) ... ok
+test_time_conditioning_and_spatial_generality (test_model.ModelTests.test_time_conditioning_and_spatial_generality) ... ok
+test_ema_weighted_update (test_training.TrainingTests.test_ema_weighted_update) ... ok
+test_saved_ema_sampling_and_manifest (test_training.TrainingTests.test_saved_ema_sampling_and_manifest) ... Reverse diffusion:   0%|          | 0/20 [00:00<?, ?it/s]                                                         Reverse diffusion:   0%|          | 0/20 [00:00<?, ?it/s]                                                         ok
+test_training_resume_matches_uninterrupted_update (test_training.TrainingTests.test_training_resume_matches_uninterrupted_update) ... ok
+test_validation_reuses_fixed_bank_without_changing_training_rng (test_training.TrainingTests.test_validation_reuses_fixed_bank_without_changing_training_rng) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 5.216s
+
+OK

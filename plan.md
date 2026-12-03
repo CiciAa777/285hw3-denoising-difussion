@@ -7,7 +7,7 @@
 | 3. Experiment and analyze | Compare checkpoints; conduct limited learning-rate tuning; optionally compare resolutions | Controlled comparisons, result tables, aligned image grids, conclusions |
 | 4. Prepare report results | Freeze model choices, compute final test scores, collect figures and experiment notes | Results package ready for a two-page NeurIPS report; no report document required |
 
-**Status:** implementation is now authorized and the Stage 1 components are implemented and locally verified. The tiny diagnostic has run; full baseline training has not started. The DSMLP GPU preflight remains pending on the actual server. Stages 1-2 and the Stage 4 results package cover the required homework results; Stage 3 adds analysis and bounded experiments.
+**Status:** Stage 1 is complete: local diagnostics and all 22 tests on DSMLP passed, and the GPU preflight passed. Stage 2 baseline training has been launched on a medium GPU, with a 2k pilot/preview followed by automatic resume to 10k updates. See `validation/DSMLP.md`. Optional tuning, resolution experiments, and final FID/IS evaluation have not been run.
 
 **Verified data:** reuse `data/histopathology/`: **5,179 PNG images, all 256 x 256 RGB**, all successfully decoded, with no exact file or decoded-pixel duplicates. The images occupy 527,968,015 bytes (about 504 MiB). Patient/slide identities and diagnostic labels are not established. Existing [audit](data/inspection/dataset_audit.json), [manifest](data/inspection/dataset_manifest.json), and [contact sheet](data/inspection/real_image_contact_sheet.png) document the completed inspection. No further dataset download or repeated inspection is planned. [Dataset source](https://www.kaggle.com/datasets/rushilprajapati/data-final).
 
@@ -76,7 +76,7 @@ Starting at 64 pixels and 10k updates is a smaller first experiment than the pre
 - [x] A 16-image diagnostic with fixed image/noise/timestep draws runs for 200 updates; the final 50-update mean loss is below the initial 50-update mean (0.49236 to 0.00544; tiny 16-pixel diagnostic configuration).
 - [x] That run saves and reloads a checkpoint and generates a four-image grid with all 1,000 reverse steps. Realistic-looking tissue is not required from this diagnostic.
 - [x] The 64-pixel baseline configuration is saved in `configs/baseline_64.json`.
-- [ ] Run `python -m histoddpm.preflight` on DSMLP to establish feasible GPU batch size and training/sampling time. The command is implemented; the GPU measurement is pending.
+- [x] Run `python -m histoddpm.preflight` on DSMLP: the original microbatch 16 / accumulation 2 fits. Measured approximately 0.076 seconds per optimizer update and 1.19 GB peak CUDA allocation; the full four-image sampler took 7.86 seconds. See `validation/dsmlp_preflight.json` for the exact environment and measurements.
 
 ## Stage 2 - Baseline training and evaluation
 
