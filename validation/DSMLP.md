@@ -336,3 +336,6 @@ kubectl get pod xix015-hw3-stage3g
 cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3G/status.json
 tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3G/timesteps_250/losses.csv
 ```
+
+
+**3G completed at 14:43 PST on December 3.** T=250/500/1000 FID is **152.60 / 143.84 / 147.13**, IS **3.5391 / 3.2499 / 3.2466**, sampling **304.5 / 606.9 / 1284.8 s per 1,000 images**. Both fresh candidates completed 10k updates and 1,000-image evaluation with no failures. Native grids and protocol identities reviewed; select **T=500** for the lowest observed FID, comparable detail and 2.12x faster sampling. Small FID differences remain uncertain. See [results](stage3g_results.md), [CSV](stage3g_results.csv), and [full selection](stage3g_selection.json). The pod exited successfully and released its GPU; no 3H job or test evaluation was launched during this status check.
