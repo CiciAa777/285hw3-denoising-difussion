@@ -163,9 +163,16 @@ cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussio
 tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/losses.csv
 ```
 
-## Stage 3D: selected configuration plus noise schedule
+## Stage 3D: selected configuration plus noise schedule - running
 
-The authorized next batch worker is `python -m histoddpm.schedule_study`. It reads the
+Launched December 2, 2026, around **22:24 PST** as **`xix015-hw3-stage3d`**, code
+`59d9607`, node `its-dsmlp-n30.ucsd.edu`, RTX A5000 medium GPU. All **32 server tests
+passed** and preflight passed: **0.0645 s/update**, **1.11 GiB** peak CUDA allocation.
+Training was verified at update 203 at 22:25 PST. See [launch metadata](stage3d_launch.json)
+and [preflight measurements](stage3d_preflight.json). The completed 3C pod record was
+removed to satisfy DSMLP admission quota; all persistent results remain intact.
+
+The active batch worker is `python -m histoddpm.schedule_study`. It reads the
 completed 3C selection, reuses the selected 64px linear control, and trains a fresh cosine
 model (offset 0.008, beta cap 0.999). All other settings remain 64px, LR 2e-4, batch 32
 (16 x 2), original channels/blocks, dropout 0.1, EMA 0.999, T=1000, and 10k updates.
@@ -178,3 +185,13 @@ protocol; test data and 3E remain unused. Local verification passed all 32 tests
 Outputs live under `runs/stage3/3D/`: `status.json`, `console.log`, `study_config.json`,
 `preflight_cosine.json`, `noise_schedules.*`, `linear_reference/`, `cosine/`, and on completion
 `comparison.csv`, `figures/`, `native_grids/`, and a provisional selection for visual review.
+
+The reused linear control was trained/sampled on Blackwell MIG 1g.24gb. The new cosine
+run uses RTX A5000, so annotate GPU identity and do not interpret runtime differences as
+solely a schedule effect. Hyperparameters, image exposure and metric protocol are matched.
+
+```bash
+kubectl get pod xix015-hw3-stage3d
+cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/status.json
+tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3D/cosine/losses.csv
+```

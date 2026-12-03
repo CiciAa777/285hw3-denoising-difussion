@@ -1,0 +1,50 @@
+{
+  "stage": "3D",
+  "pod": "xix015-hw3-stage3d",
+  "requested_at_utc": "2026-12-03T06:24:29.771151+00:00",
+  "code_commit": "59d9607",
+  "source_selection_sha256": "dbcadce18a2087aacb24c48a784a7ca8f98af2f2b526a1ecc71ec64e8d7075ce",
+  "course": "ECE285_FA26_002",
+  "image": "ghcr.io/ucsd-ets/scipy-ml-notebook:2025.1-stable",
+  "node_selector": {
+    "gpu-class": "medium"
+  },
+  "resources": {
+    "requests": {
+      "nvidia.com/gpu": "1",
+      "cpu": "4",
+      "memory": "8Gi"
+    },
+    "limits": {
+      "nvidia.com/gpu": "1",
+      "cpu": "8",
+      "memory": "16Gi"
+    }
+  },
+  "worker": "cd \"$HOME/285hw3-denoising-difussion\" && mkdir -p runs/stage3/3D && export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 && python -m unittest discover -s tests -v > runs/stage3/3D/tests.log 2>&1 && python -u -m histoddpm.schedule_study > runs/stage3/3D/console.log 2>&1",
+  "selected_image_size": 64,
+  "learning_rate": 0.0002,
+  "dropout": 0.1,
+  "ema_decay": 0.999,
+  "microbatch": 16,
+  "accumulation": 2,
+  "effective_batch": 32,
+  "timesteps": 1000,
+  "max_updates": 10000,
+  "changed_factor": "noise_schedule",
+  "control": "Reuse selected 64px 10k linear model",
+  "candidate": "Fresh cosine model, s=0.008, beta cap=0.999, 2k stability pilot then 10k total",
+  "evaluation": "1000 samples, FID 518/518, IS 1000; validation only, seed 2027, sample batch 16",
+  "outputs": "runs/stage3/3D/",
+  "test_split_used": false,
+  "node": "its-dsmlp-n30.ucsd.edu",
+  "gpu": "NVIDIA RTX A5000",
+  "tests_passed": 32,
+  "verified_phase": "training",
+  "verified_updates": 203,
+  "verified_at_pst": "2026-12-02 22:25:11 PST",
+  "parameters": 13045443,
+  "seconds_per_optimizer_update": 0.06446348335593939,
+  "peak_cuda_allocated_bytes": 1193437184,
+  "runtime_comparison_note": "3D runs on RTX A5000; the reused linear control ran on Blackwell MIG 1g.24gb. Do not attribute runtime differences solely to noise schedule. Hyperparameters and image exposure are matched."
+}
