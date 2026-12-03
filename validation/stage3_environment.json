@@ -1,0 +1,17 @@
+{
+  "python": "3.11.9 | packaged by conda-forge | (main, Apr 19 2024, 18:36:13) [GCC 12.3.0]",
+  "platform": "Linux-6.1.0-51-amd64-x86_64-with-glibc2.35",
+  "packages": {
+    "torch": "2.9.1+cu128",
+    "torchvision": "0.24.1+cu128",
+    "pytorch-ignite": "0.5.5",
+    "numpy": "1.26.4",
+    "Pillow": "10.4.0",
+    "scipy": "1.13.0",
+    "matplotlib": "3.8.4"
+  },
+  "cuda_build": "12.8",
+  "cudnn": 91002,
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition MIG 1g.24gb",
+  "git_commit": "285507ffac99bb4fd57286cac4253918953eb0b5"
+}

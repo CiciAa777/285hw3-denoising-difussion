@@ -84,3 +84,28 @@ checkpoints, and generated images are excluded from Git; small result summaries 
 No test-set FID/IS scores or optional model-comparison results are claimed here. The monitoring
 commands above apply while the pod exists. After releasing it, launch a new medium GPU into the same
 ECE285 workspace and reuse the existing repository, dataset, checkpoints, and feature cache.
+
+## Stage 3A/3B batch study
+
+Launched on December 2, 2026 (Pacific time) as `xix015-hw3-stage3`, using the same ECE285 workspace,
+medium-GPU resource request, image, and evaluation protocol. All 24 tests at launch passed on DSMLP.
+The worker starts with the saved 5k checkpoint, then 2k, reusing the completed 10k evaluation.
+It next screens `1e-4` and `4e-4` at 2k against the existing `2e-4` reference. At most one alternative
+is provisionally promoted to 10k under the recorded heuristic; visual review is still required.
+
+- [Study configuration](stage3_config.json): fixed controls, sample counts, and promotion rule.
+- [Study environment](stage3_environment.json): actual GPU and package versions at launch.
+- `runs/stage3/status.json`: current phase or failure reason.
+- `runs/stage3_console.log`: full worker log.
+- `runs/stage3/progression/`: 2k/5k/10k tables, metric curves, and aligned grids.
+- `runs/stage3/screening.csv`: bounded learning-rate pilot results.
+- `runs/stage3/selection.json`: screening/confirmation outcomes and visual-review requirement.
+
+This is one sequential batch job, not parallel training trials. Its primary process exits when the
+study finishes (or fails), releasing its GPU allocation. The test split and 128-pixel experiment
+are not used by this job. From an interactive DSMLP login shell:
+
+```bash
+kubectl get pod xix015-hw3-stage3
+cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/status.json
+```
