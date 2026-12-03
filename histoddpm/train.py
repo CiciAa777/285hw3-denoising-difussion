@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import os
 import signal
 import time
 from pathlib import Path
@@ -15,6 +16,21 @@ from .checkpoint import (EMA, load_checkpoint, restore_random_state, save_checkp
 from .common import (build_diffusion, build_model, choose_device, environment, file_hash,
                      read_json, seed_all, validate_config, write_json)
 from .data import HistopathologyDataset, TrainingBatches
+
+
+def rewrite_loss_log(path, fields, rows):
+    """Publish a fresh log inode; retain the previous file if storage rejects the write."""
+    path = Path(path)
+    temporary = path.with_name(path.name+".rewrite.tmp")
+    try:
+        with temporary.open("w", newline="", encoding="utf-8") as stream:
+            writer = csv.DictWriter(stream, fieldnames=fields)
+            writer.writeheader(); writer.writerows(rows)
+            stream.flush(); os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
 
 
 @torch.inference_mode()
@@ -90,10 +106,7 @@ def train(config, data_root, splits, output, device, stop_after=None, resume=Non
     if log_path.exists():
         with log_path.open(newline="", encoding="utf-8") as stream:
             rows = [row for row in csv.DictReader(stream) if int(row["update"]) <= step]
-    with log_path.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields)
-        writer.writeheader()
-        writer.writerows(rows)
+    rewrite_loss_log(log_path, fields, rows)
     stop = [False]
     handlers = {}
     for sig in (signal.SIGINT, signal.SIGTERM):
@@ -148,6 +161,7 @@ def train(config, data_root, splits, output, device, stop_after=None, resume=Non
                 if not quiet and (step % config["log_every"] == 0 or step == target):
                     print(row, flush=True)
                 if step % config["checkpoint_every"] == 0 or step == target or stop[0]:
+                    stream.flush(); os.fsync(stream.fileno())
                     completed = output/"checkpoints"/f"step_{step:06d}.pt"
                     save(completed)
                     publish_latest(completed, output/"checkpoints"/"latest.pt")

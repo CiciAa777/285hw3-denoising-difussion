@@ -241,6 +241,11 @@ See [recovery metadata](stage3e_recovery.json). The loss log ended at 5999 while
 checkpoint records 6000; retain that missing row rather than inventing its loss.
 User-directed next stage is **3G after complete 3E selection**; **3F is deferred**, dropout 0.1.
 
+The first recovery pod passed 38 server tests but stopped before new updates while reopening
+the old loss CSV (Errno 122). Fresh-file writes/syncs succeeded. Its exact rows were preserved
+and published through a fresh inode; resume now rewrites CSV atomically and syncs logs before
+checkpoint publication. The expanded suite passes **39 local tests**. The 6k state is unchanged.
+
 ```bash
 kubectl get pod xix015-hw3-stage3e
 cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/status.json

@@ -1,6 +1,6 @@
 {
   "stage": "3E",
-  "status": "checkpoint_verified_pending_resume",
+  "status": "prepared_retry_after_log_rewrite",
   "diagnosis": "NFS disk quota exceeded; storage probe returned Disk quota exceeded; original pod exit code 1.",
   "original_pod": "xix015-hw3-stage3e",
   "original_failure_time_utc": "2026-12-03T07:41:24Z",
@@ -98,12 +98,36 @@
     "latest_is_alias": true,
     "fsync_before_publish": true
   },
-  "local_tests_passed": 38,
+  "local_tests_passed": 39,
   "small_trial": {
     "updates": 10000,
     "fid": 205.5094543971345,
     "inception_score": 2.9145625500358228
   },
   "next_requested_stage": "3G after 3E completion/validation selection; 3F deferred, dropout remains 0.1",
-  "test_split_used": false
+  "test_split_used": false,
+  "recovery_pod": "xix015-hw3-stage3e-recovery",
+  "recovery_code_commit": "75820c4",
+  "requested_at_utc": "2026-12-03T08:14:32.763844+00:00",
+  "requested_node": "its-dsmlp-n03.ucsd.edu",
+  "resources": {
+    "requests": {
+      "nvidia.com/gpu": "1",
+      "cpu": "4",
+      "memory": "8Gi"
+    },
+    "limits": {
+      "nvidia.com/gpu": "1",
+      "cpu": "8",
+      "memory": "16Gi"
+    }
+  },
+  "worker": "cd \"$HOME/285hw3-denoising-difussion\" && export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 && python -m unittest discover -s tests -v > runs/stage3/3E/tests.log 2>&1 && python -u -m histoddpm.capacity_study > runs/stage3/3E/console.log 2>&1",
+  "first_recovery_attempt": {
+    "pod": "xix015-hw3-stage3e-recovery",
+    "tests_passed": 38,
+    "result": "Failed before new updates when reopening the original loss CSV: Errno 122. Checkpoint stayed at 6000."
+  },
+  "additional_fix": "Fresh synced CSV inode replaces old log atomically; exact old rows preserved and compared byte-for-byte. Logs are synced before publishing checkpoints.",
+  "preserved_loss_log": "runs/stage3/3E/large_128/losses_before_recovery_20261203.csv"
 }

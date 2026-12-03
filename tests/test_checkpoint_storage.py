@@ -8,9 +8,24 @@ import torch
 
 from histoddpm.checkpoint import EMA, load_checkpoint, prune_checkpoints, publish_latest, save_checkpoint
 from histoddpm.common import file_hash, read_json, write_json
+from histoddpm.train import rewrite_loss_log
 
 
 class CheckpointStorageTests(unittest.TestCase):
+    def test_log_rewrite_preserves_rows_and_previous_file_on_quota_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory)/"losses.csv"
+            fields, rows = ["update", "train_mse"], [{"update": 1, "train_mse": 0.5}]
+            rewrite_loss_log(path, fields, rows)
+            before = path.read_bytes()
+            with patch("histoddpm.train.os.fsync", side_effect=OSError(122, "Disk quota exceeded")):
+                with self.assertRaises(OSError):
+                    rewrite_loss_log(path, fields, [{"update": 2, "train_mse": 0.4}])
+            self.assertEqual(path.read_bytes(), before)
+            self.assertFalse(path.with_name("losses.csv.rewrite.tmp").exists())
+            rewrite_loss_log(path, fields, rows)
+            self.assertEqual(path.read_bytes(), before)
+
     def test_quota_failure_preserves_previous_json_and_removes_partial_temp(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)/"status.json"
