@@ -42,12 +42,43 @@ def save_checkpoint(path, model, ema, optimizer, scaler, config, step, consumed_
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix+".tmp")
-    torch.save({"version": 1, "model": model.state_dict(), "ema": ema.model.state_dict(),
-                "optimizer": optimizer.state_dict(), "scaler": scaler.state_dict(),
-                "config": config, "step": step, "consumed_batches": consumed_batches,
-                "split_sha256": split_hash, "rng": random_state(),
-                "elapsed_seconds": elapsed_seconds}, temporary)
-    os.replace(temporary, path)
+    try:
+        with temporary.open("wb") as stream:
+            torch.save({"version": 1, "model": model.state_dict(), "ema": ema.model.state_dict(),
+                        "optimizer": optimizer.state_dict(), "scaler": scaler.state_dict(),
+                        "config": config, "step": step, "consumed_batches": consumed_batches,
+                        "split_sha256": split_hash, "rng": random_state(),
+                        "elapsed_seconds": elapsed_seconds}, stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
+def publish_latest(checkpoint, latest):
+    """Atomically alias the completed checkpoint instead of serializing it a second time."""
+    checkpoint, latest = Path(checkpoint), Path(latest)
+    if checkpoint.parent.resolve() != latest.parent.resolve():
+        raise ValueError("Latest must be in the checkpoint directory")
+    temporary = latest.with_name(latest.name+".link.tmp")
+    temporary.unlink(missing_ok=True)
+    try:
+        os.link(checkpoint, temporary)
+    except OSError:
+        os.symlink(checkpoint.name, temporary)
+    os.replace(temporary, latest)
+
+
+def prune_checkpoints(directory, keep_steps, current_step):
+    """Keep requested analysis milestones and the checkpoint targeted by latest."""
+    directory = Path(directory)
+    retained = set(keep_steps) | {current_step}
+    for path in directory.glob("step_*.pt"):
+        number = path.stem.removeprefix("step_")
+        if number.isdigit() and int(number) not in retained:
+            path.unlink()
 
 
 def load_checkpoint(path, device="cpu"):

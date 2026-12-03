@@ -10,7 +10,8 @@ from pathlib import Path
 import torch
 from torch.utils.data import DataLoader
 
-from .checkpoint import EMA, load_checkpoint, restore_random_state, save_checkpoint
+from .checkpoint import (EMA, load_checkpoint, restore_random_state, save_checkpoint,
+                         publish_latest, prune_checkpoints)
 from .common import (build_diffusion, build_model, choose_device, environment, file_hash,
                      read_json, seed_all, validate_config, write_json)
 from .data import HistopathologyDataset, TrainingBatches
@@ -37,7 +38,8 @@ def validation_loss(model, diffusion, dataset, config, device):
     return total/count
 
 
-def train(config, data_root, splits, output, device, stop_after=None, resume=None, quiet=False):
+def train(config, data_root, splits, output, device, stop_after=None, resume=None, quiet=False,
+          keep_steps=None):
     validate_config(config)
     device, output = torch.device(device), Path(output)
     torch.set_num_threads(config["cpu_threads"])
@@ -146,12 +148,19 @@ def train(config, data_root, splits, output, device, stop_after=None, resume=Non
                 if not quiet and (step % config["log_every"] == 0 or step == target):
                     print(row, flush=True)
                 if step % config["checkpoint_every"] == 0 or step == target or stop[0]:
-                    save(output/"checkpoints"/f"step_{step:06d}.pt")
-                    save(output/"checkpoints"/"latest.pt")
+                    completed = output/"checkpoints"/f"step_{step:06d}.pt"
+                    save(completed)
+                    publish_latest(completed, output/"checkpoints"/"latest.pt")
+                    if keep_steps is not None:
+                        prune_checkpoints(output/"checkpoints", keep_steps, step)
                 if stop[0]:
                     break
         if stop[0]:
-            save(output/"checkpoints"/"latest.pt")
+            completed = output/"checkpoints"/f"step_{step:06d}.pt"
+            save(completed)
+            publish_latest(completed, output/"checkpoints"/"latest.pt")
+            if keep_steps is not None:
+                prune_checkpoints(output/"checkpoints", keep_steps, step)
         summary = {"completed_updates": step, "target_updates": target,
                    "interrupted": stop[0], "consumed_microbatches": consumed,
                    "elapsed_seconds": elapsed_before+time.perf_counter()-started,

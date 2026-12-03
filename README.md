@@ -194,6 +194,13 @@ Other settings come from the complete 3D selection. Output is `runs/stage3/3E/`,
 phase status, per-trial configs/preflight/checkpoints/losses/samples, metrics and comparison grids.
 No 3F run or test evaluation is launched. Legacy models retain their original embedding shapes.
 
+Checkpoint storage: new saves are synced before publication, and `latest.pt` aliases the
+completed checkpoint instead of duplicating its tensors. Capacity training retains 2k/5k/10k
+analysis milestones plus the current resume checkpoint; this is an I/O policy, not a changed
+model configuration. JSON records are also written atomically. The December 3 quota recovery
+is documented in `validation/stage3e_recovery.json`; archived intermediate checkpoints remain
+locally under `runs/stage3/checkpoint_archive/`, with SHA256 verification records.
+
 Compare 2k/5k/10k before adding training. Write the bounded learning-rate and optional resolution configs:
 
 ```bash

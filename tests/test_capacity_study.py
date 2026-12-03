@@ -74,9 +74,10 @@ class CapacityStudyTests(unittest.TestCase):
                 return config, {"parameters": config["channels"][0]*1000,
                                 "seconds_per_optimizer_update": 0.1, "peak_cuda_allocated_bytes": 1234}
 
-            def training(config, run, target, *args):
+            def training(config, run, target, *args, **kwargs):
                 width = config["channels"][0]
                 self.assertEqual(config, capacity_configuration(base, width))
+                self.assertEqual(kwargs["keep_steps"], (2000, 5000, 10000))
                 trained.append((width, target))
                 (run/"checkpoints").mkdir(parents=True, exist_ok=True)
                 (run/"checkpoints/step_002000.pt").write_bytes(b"pilot")

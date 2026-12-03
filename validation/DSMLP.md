@@ -225,6 +225,22 @@ Results live in `runs/stage3/3E/`, with `status.json`, `console.log`, `current_6
 Paired preflight measurements of all widths on the same GPU support the cost comparison.
 The worker does not launch 3F or evaluate test data.
 
+**December 3 recovery:** the small model completed 10k evaluation (FID **205.5095**, IS
+**2.9146**). The large model failed during checkpoint storage at 6k because the persistent
+workspace quota was exhausted; the GPU pod exited with code 1. `status.json` was empty and
+`latest.pt` was incomplete. The full **step_006000.pt** passed SHA256, ZIP CRC, PyTorch load,
+configuration/split and step-counter validation. The local archive contains verified backups
+of 1k/3k/4k/6k and the incomplete latest file. Only backed-up redundant 1k/3k/4k server copies
+were removed; 2k/5k/6k and the original baseline were preserved. Latest now aliases valid 6k.
+Old console/tests logs are preserved with `_before_recovery_20261203` in their names.
+
+The storage fix passes **38 local tests**: fsync before atomic checkpoint/JSON publication,
+latest aliasing, and opt-in retention of 2k/5k/10k plus the current resume checkpoint.
+Scientific configuration, optimizer/EMA/scaler/RNG state and the 10k budget remain unchanged.
+See [recovery metadata](stage3e_recovery.json). The loss log ended at 5999 while the verified
+checkpoint records 6000; retain that missing row rather than inventing its loss.
+User-directed next stage is **3G after complete 3E selection**; **3F is deferred**, dropout 0.1.
+
 ```bash
 kubectl get pod xix015-hw3-stage3e
 cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/status.json

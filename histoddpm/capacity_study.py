@@ -106,6 +106,9 @@ def run_capacity_study(selection_file, root, splits, output, device):
             raise ValueError("Existing capacity study settings differ")
         write_json(output/"study_config.json", manifest)
         write_json(output/"environment.json", environment())
+        write_json(output/"storage_policy.json", {"keep_steps": [2000, 5000, 10000],
+                   "keep_current_resume_checkpoint": True, "latest_is_alias": True,
+                   "note": "Storage policy only; model configuration and training budget are unchanged."})
         for width in (32, 64, 128):
             write_json(output/"configs"/f"planned_base_{width}.json", capacity_configuration(selected, width))
         control = output/"current_64"
@@ -127,7 +130,8 @@ def run_capacity_study(selection_file, root, splits, output, device):
             try:
                 for target in (2000, 10000):
                     release_memory()
-                    ensure_training(config, trial, target, root, splits, device, event)
+                    ensure_training(config, trial, target, root, splits, device, event,
+                                    keep_steps=(2000, 5000, 10000))
                     loss_curves(trial, trial)
                     if target == 2000:
                         pilot, saved = trial/"pilot_samples", trial/"checkpoints/step_002000.pt"

@@ -64,7 +64,7 @@ def ensure_evaluation(run, step, root, splits, device, count, seed, batch_size, 
     return score_path, score
 
 
-def ensure_training(config, run, target, root, splits, device, event):
+def ensure_training(config, run, target, root, splits, device, event, keep_steps=None):
     run = Path(run)
     latest = run/"checkpoints"/"latest.pt"
     checkpoint = run/"checkpoints"/f"step_{target:06d}.pt"
@@ -77,8 +77,9 @@ def ensure_training(config, run, target, root, splits, device, event):
     if latest.is_file() and load_checkpoint(latest)["step"] >= target:
         raise ValueError("Latest checkpoint passed the requested milestone, but its milestone file is missing")
     event("training", run=str(run), target_update=target, learning_rate=config["learning_rate"])
+    options = {} if keep_steps is None else {"keep_steps": keep_steps}
     result = train(config, root, splits, run, device, stop_after=target,
-                   resume=latest if latest.exists() else None)
+                   resume=latest if latest.exists() else None, **options)
     if result["interrupted"] or result["completed_updates"] != target:
         raise InterruptedError("Study training was interrupted; resume the study to continue")
 

@@ -1,0 +1,109 @@
+{
+  "stage": "3E",
+  "status": "checkpoint_verified_pending_resume",
+  "diagnosis": "NFS disk quota exceeded; storage probe returned Disk quota exceeded; original pod exit code 1.",
+  "original_pod": "xix015-hw3-stage3e",
+  "original_failure_time_utc": "2026-12-03T07:41:24Z",
+  "verified_at_utc": "2026-12-03T08:09:52.671990+00:00",
+  "resume_update": 6000,
+  "resume_checkpoint": "runs/stage3/3E/large_128/checkpoints/step_006000.pt",
+  "resume_checkpoint_sha256": "36a0180dd6cac7251978b2120f759cf84778a00e4b178eda2ef82a0b446fadf4",
+  "zip_crc_test": "passed",
+  "torch_load_test": "passed",
+  "unchanged_config": {
+    "image_size": 64,
+    "channels": [
+      128,
+      256,
+      256,
+      512
+    ],
+    "res_blocks": 2,
+    "time_dim": 256,
+    "dropout": 0.1,
+    "timesteps": 1000,
+    "beta_start": 0.0001,
+    "beta_end": 0.02,
+    "learning_rate": 0.0002,
+    "adam_betas": [
+      0.9,
+      0.999
+    ],
+    "adam_eps": 1e-08,
+    "microbatch": 16,
+    "accumulation": 2,
+    "max_updates": 10000,
+    "grad_clip": 1.0,
+    "ema_decay": 0.999,
+    "amp": true,
+    "seed": 2026,
+    "validation_seed": 2029,
+    "validation_draws": 4,
+    "validation_every": 1000,
+    "checkpoint_every": 1000,
+    "log_every": 100,
+    "eval_batch_size": 16,
+    "num_workers": 2,
+    "cpu_threads": 4,
+    "time_embedding_width": 64
+  },
+  "consumed_microbatches": 12000,
+  "split_sha256": "63a6183501f9732d705f5320fbd5c259481c6b552641a767e410f8cc77eb4337",
+  "backup_manifest": "runs/stage3/checkpoint_archive/3E_large_128/backup_manifest.json",
+  "archived_remote_intermediate_steps": [
+    1000,
+    3000,
+    4000
+  ],
+  "archive_policy": "Remote copies removed only after local backup and SHA256 verification; original baseline and required milestones preserved.",
+  "backup_records": [
+    {
+      "source": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/large_128/checkpoints/step_001000.pt",
+      "bytes": 807360981,
+      "sha256": "230983cbbbad2bdb6a2816d617fef29fc6495d6bf81464e55dac7b186da8648e",
+      "valid_zip_directory": true
+    },
+    {
+      "source": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/large_128/checkpoints/step_003000.pt",
+      "bytes": 807363413,
+      "sha256": "b9a8f45a1c8f3f69fe82cc805dcb8df77b9b0f897dd82df341f25796f37026b3",
+      "valid_zip_directory": true
+    },
+    {
+      "source": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/large_128/checkpoints/step_004000.pt",
+      "bytes": 807363413,
+      "sha256": "e375132b1a333cda6d4c8ce4bf51517ede6023e8677ce45027f3312b06f56eb4",
+      "valid_zip_directory": true
+    },
+    {
+      "source": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/large_128/checkpoints/step_006000.pt",
+      "bytes": 807363413,
+      "sha256": "36a0180dd6cac7251978b2120f759cf84778a00e4b178eda2ef82a0b446fadf4",
+      "valid_zip_directory": true
+    },
+    {
+      "source": "/dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3E/large_128/checkpoints/latest.pt",
+      "bytes": 751828992,
+      "sha256": "aa90c1d9f0b0e5084aeee09f6cfb43647ab3d3ea80913fe8ece1afad3bb22115",
+      "valid_zip_directory": false
+    }
+  ],
+  "new_checkpoint_policy": {
+    "keep_steps": [
+      2000,
+      5000,
+      10000
+    ],
+    "keep_current_resume": true,
+    "latest_is_alias": true,
+    "fsync_before_publish": true
+  },
+  "local_tests_passed": 38,
+  "small_trial": {
+    "updates": 10000,
+    "fid": 205.5094543971345,
+    "inception_score": 2.9145625500358228
+  },
+  "next_requested_stage": "3G after 3E completion/validation selection; 3F deferred, dropout remains 0.1",
+  "test_split_used": false
+}
