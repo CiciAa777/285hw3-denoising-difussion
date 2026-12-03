@@ -8,3 +8,4 @@ tqdm>=4.65
 torchvision>=0.18
 pytorch-ignite>=0.5
 scipy>=1.10
+threadpoolctl>=3

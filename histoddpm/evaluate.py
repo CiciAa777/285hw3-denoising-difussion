@@ -20,6 +20,8 @@ from .data import load_splits
 def compute_scores(real_features, fake_features, probabilities, splits=10):
     """Use Ignite's metrics on explicit features/probabilities, not its default classifier FID."""
     from ignite.metrics import FID, InceptionScore
+    import scipy.linalg  # Load its native backend before limiting that backend's thread pool.
+    from threadpoolctl import threadpool_limits
     if real_features.shape != fake_features.shape or real_features.ndim != 2:
         raise ValueError("FID requires equal real/fake feature counts and dimensions")
     if len(real_features) < 2 or len(probabilities) % splits or len(probabilities) < splits:
@@ -37,7 +39,7 @@ def compute_scores(real_features, fake_features, probabilities, splits=10):
         return float(metric.compute())
 
     metric = FID(num_features=real_features.shape[1], feature_extractor=nn.Identity())
-    with warnings.catch_warnings(record=True) as caught:
+    with warnings.catch_warnings(record=True) as caught, threadpool_limits(limits=torch.get_num_threads()):
         warnings.simplefilter("always")
         metric.update((fake_features.cpu(), real_features.cpu()))
         fid = float(metric.compute())
