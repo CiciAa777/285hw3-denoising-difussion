@@ -167,6 +167,19 @@ protocol, exports loss curves, a two-resolution comparison and native-resolution
 exits to release the GPU. It never evaluates the test set or launches 3D.
 Results and phase status are under `runs/stage3/3C/`; use a batch pod for this command.
 
+After reviewing 3C and saving its full selection to `runs/stage3/best_after_3C.json`, run 3D:
+
+```bash
+OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 python -u -m histoddpm.schedule_study
+```
+
+This reuses the selected configuration's 10k linear reference and trains a fresh cosine
+model, changing only the noise schedule (offset 0.008, beta cap 0.999). It performs a 2k
+stability pilot, continues to 10k, and evaluates 1,000 samples using the same validation
+protocol. Outputs include schedule/SNR plots, losses, metrics, runtime and grids under
+`runs/stage3/3D/`. Legacy configs without `noise_schedule` retain the original linear behavior.
+This worker does not launch 3E; its final schedule selection still requires visual review.
+
 Compare 2k/5k/10k before adding training. Write the bounded learning-rate and optional resolution configs:
 
 ```bash

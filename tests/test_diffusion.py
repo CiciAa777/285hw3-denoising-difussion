@@ -1,9 +1,11 @@
+import math
 import unittest
 
 import torch
 from torch import nn
 
 from histoddpm.diffusion import GaussianDiffusion
+from histoddpm.common import build_diffusion, read_json
 
 
 class ZeroNoise(nn.Module):
@@ -15,6 +17,29 @@ class DiffusionTests(unittest.TestCase):
     def setUp(self):
         torch.manual_seed(11)
         self.diffusion = GaussianDiffusion()
+
+    def test_cosine_matches_authors_discretization_and_has_finite_posterior(self):
+        d = GaussianDiffusion(noise_schedule="cosine")
+        curve = lambda u: math.cos((u+0.008)/1.008*math.pi/2)**2
+        expected = torch.tensor([min(1-curve((i+1)/1000)/curve(i/1000), 0.999)
+                                 for i in range(1000)])
+        torch.testing.assert_close(d.betas, expected, atol=1e-7, rtol=1e-6)
+        self.assertTrue(torch.all(d.alpha_bar[1:] < d.alpha_bar[:-1]))
+        self.assertTrue(0 < float(d.alpha_bar[-1]) < 1e-8)
+        x = torch.randn(2, 3, 4, 4)
+        mean, variance = d.posterior(x, torch.tensor([0, 999]), torch.zeros_like(x))
+        self.assertTrue(torch.isfinite(mean).all() and torch.isfinite(variance).all())
+        self.assertEqual(float(variance[0]), 0)
+        self.assertTrue(torch.isfinite(d.sample(ZeroNoise(), 1, 4, torch.device("cpu"), 12)).all())
+
+    def test_legacy_config_preserves_linear_buffers_exactly(self):
+        config = read_json("configs/baseline_64.json")
+        legacy = build_diffusion(config)
+        beta = torch.linspace(1e-4, 0.02, 1000, dtype=torch.float64)
+        torch.testing.assert_close(legacy.betas, beta.float(), atol=0, rtol=0)
+        torch.testing.assert_close(legacy.alpha_bar, (1-beta).cumprod(0).float(), atol=0, rtol=0)
+        config["noise_schedule"] = "cosine"
+        self.assertEqual(build_diffusion(config).noise_schedule, "cosine")
 
     def test_schedule_and_forward_noise_moments(self):
         d = self.diffusion

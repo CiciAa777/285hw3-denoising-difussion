@@ -1,0 +1,52 @@
+{
+  "stage": "3C",
+  "status": "completed",
+  "selected_config": {
+    "image_size": 64,
+    "channels": [
+      64,
+      128,
+      128,
+      256
+    ],
+    "res_blocks": 2,
+    "time_dim": 256,
+    "dropout": 0.1,
+    "timesteps": 1000,
+    "beta_start": 0.0001,
+    "beta_end": 0.02,
+    "learning_rate": 0.0002,
+    "adam_betas": [
+      0.9,
+      0.999
+    ],
+    "adam_eps": 1e-08,
+    "microbatch": 16,
+    "accumulation": 2,
+    "max_updates": 10000,
+    "grad_clip": 1.0,
+    "ema_decay": 0.999,
+    "amp": true,
+    "seed": 2026,
+    "validation_seed": 2029,
+    "validation_draws": 4,
+    "validation_every": 1000,
+    "checkpoint_every": 1000,
+    "log_every": 100,
+    "eval_batch_size": 16,
+    "num_workers": 2,
+    "cpu_threads": 4
+  },
+  "selected_config_source": "configs/baseline_64.json",
+  "selected_run": "runs/baseline_64",
+  "selected_checkpoint": "/home/xix015/285hw3-denoising-difussion/runs/baseline_64/checkpoints/step_010000.pt",
+  "selected_checkpoint_sha256": "75004fd00495b1730c57ff635184cae0ac8c8c74cbec8cdeb7fe4f2a7b5bce2b",
+  "validation_fid": 147.12861061852232,
+  "aggregate_is": 3.2466192112022823,
+  "fid_gain_vs_incoming": 0.0,
+  "fid_gain_vs_original": 0.0,
+  "image_presentations": 320000,
+  "test_split_used": false,
+  "selection_basis": "Retain 64px: lower validation FID (147.13 vs 159.72), ~3.4x lower training/sampling cost; 128px slightly higher IS and finer textures do not outweigh FID/cost. First-16 native grids reviewed; both retain blur/artifacts.",
+  "visual_review": "3C/post_run_review.json"
+}

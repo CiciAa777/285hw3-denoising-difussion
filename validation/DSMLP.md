@@ -123,7 +123,7 @@ cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussio
 cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/post_run_review.json
 ```
 
-## Stage 3C: both resolutions - running
+## Stage 3C: both resolutions - complete
 
 Launched December 2, 2026, around 19:42 PST as **`xix015-hw3-stage3c`**, code commit
 `e7816b4`, node `its-dsmlp-n03.ucsd.edu`, medium GPU selector `gpu-class=medium`.
@@ -142,6 +142,13 @@ loss curves, and native-resolution grids. It exits after completion/failure. It 
 evaluate the test set or launch 3D. See [launch metadata](stage3c_launch.json) and
 [preflight measurements](stage3c_preflight.json).
 
+**Completed at 21:46 PST:** both 10k models evaluated; native grids and losses reviewed.
+64px FID/IS = **147.13 / 3.2466**; 128px = **159.72 / 3.3326**. Retain **64px** for
+lower FID and about 3.4 times lower training/sampling cost. Full measurements and selection:
+[3C results](stage3c_results.md), [raw comparison](stage3c_results.csv), and
+[selected configuration](stage3c_selection.json). The runtime copy is
+`runs/stage3/best_after_3C.json`, used directly by the 3D worker.
+
 Inside the container, the project is `/home/xix015/285hw3-denoising-difussion`.
 Important files under `runs/stage3/3C/`:
 
@@ -155,3 +162,19 @@ kubectl get pod xix015-hw3-stage3c
 cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/status.json
 tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/3C/resolution_128/losses.csv
 ```
+
+## Stage 3D: selected configuration plus noise schedule
+
+The authorized next batch worker is `python -m histoddpm.schedule_study`. It reads the
+completed 3C selection, reuses the selected 64px linear control, and trains a fresh cosine
+model (offset 0.008, beta cap 0.999). All other settings remain 64px, LR 2e-4, batch 32
+(16 x 2), original channels/blocks, dropout 0.1, EMA 0.999, T=1000, and 10k updates.
+Legacy configs without a schedule field preserve the original linear calculations exactly.
+
+Use the 2k run/16-image preview for stability, then continue the unchanged cosine run to
+10k for quality comparison. Undertrained 2k previews and different-schedule denoising MSE
+are not the final selection rule. Evaluate 1,000 samples with the unchanged validation
+protocol; test data and 3E remain unused. Local verification passed all 32 tests.
+Outputs live under `runs/stage3/3D/`: `status.json`, `console.log`, `study_config.json`,
+`preflight_cosine.json`, `noise_schedules.*`, `linear_reference/`, `cosine/`, and on completion
+`comparison.csv`, `figures/`, `native_grids/`, and a provisional selection for visual review.

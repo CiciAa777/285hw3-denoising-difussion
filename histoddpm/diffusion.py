@@ -1,18 +1,30 @@
 """DDPM forward process, epsilon objective, and full ancestral posterior sampler."""
 from __future__ import annotations
 
+import math
+
 import torch
 from torch import nn
 from torch.nn import functional as F
 
 
 class GaussianDiffusion(nn.Module):
-    def __init__(self, timesteps=1000, beta_start=1e-4, beta_end=0.02):
+    def __init__(self, timesteps=1000, beta_start=1e-4, beta_end=0.02, noise_schedule="linear"):
         super().__init__()
         if timesteps < 2 or not 0 < beta_start <= beta_end < 1:
             raise ValueError("Invalid diffusion schedule")
         self.timesteps = timesteps
-        beta = torch.linspace(beta_start, beta_end, timesteps, dtype=torch.float64)
+        self.noise_schedule = noise_schedule
+        if noise_schedule == "linear":
+            # Preserve the original baseline schedule exactly, including legacy checkpoints.
+            beta = torch.linspace(beta_start, beta_end, timesteps, dtype=torch.float64)
+        elif noise_schedule == "cosine":
+            # Nichol & Dhariwal (2021), authors' improved-diffusion implementation.
+            u = torch.arange(timesteps+1, dtype=torch.float64)/timesteps
+            curve = torch.cos((u+0.008)/1.008*math.pi/2).square()
+            beta = (1-curve[1:]/curve[:-1]).clamp(max=0.999)
+        else:
+            raise ValueError(f"Unknown noise schedule: {noise_schedule}")
         alpha = 1-beta
         cumulative = alpha.cumprod(0)
         previous = torch.cat([torch.ones(1, dtype=torch.float64), cumulative[:-1]])

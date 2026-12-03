@@ -141,6 +141,7 @@ def evaluate(generated, root, splits_file, split, output, cache, device, batch_s
                   split_sha256=file_hash(splits_file), real_cache_key=key,
                   checkpoint_sha256=samples["checkpoint_sha256"], update=samples["checkpoint_step"],
                   image_size=samples["image_size"], learning_rate=config["learning_rate"],
+                  noise_schedule=config.get("noise_schedule", "linear"),
                   generated_directory=str(generated.resolve()), sample_seed=samples["seed"],
                   sample_batch_size=samples["batch_size"], sampling_steps=samples["timesteps"],
                   sampling_seconds=samples["elapsed_seconds"],

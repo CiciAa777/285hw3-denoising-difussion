@@ -4,10 +4,10 @@
 | --- | --- | --- |
 | 1. Implement baseline - complete | Build and test the data pipeline, DDPM, U-Net, training, and sampling | Working small-scale run and explicit baseline configuration |
 | 2. Train and evaluate - complete | Train the 64 x 64 baseline; log losses, save models, generate images, compute metrics | Checkpoints, loss curves, 1,000 generated images, validation FID/IS |
-| 3. Tune sequentially - 3A/3B complete, 3C running | Compare both resolutions in 3C, then tune one factor at a time through 3H | Validated configuration after each stage, comparison tables/grids, quality and compute analysis |
+| 3. Tune sequentially - 3A-3C complete | Prepare 3D on the selected 64px configuration, then tune one factor at a time through 3H | Validated configuration after each stage, comparison tables/grids, quality and compute analysis |
 | 4. Prepare report results | Freeze model choices, compute final test scores, collect figures and experiment notes | Results package ready for a two-page NeurIPS report; no report document required |
 
-**Status, December 2, 2026:** Stages **1, 2, 3A, and 3B are complete**, including loss/grid review; retain the **2e-4, 10k** baseline. **3C is running** in DSMLP pod `xix015-hw3-stage3c`: the completed 64 x 64 model/evaluation is reused as the control, and a 128 x 128 model is training from scratch. All **28 server tests passed**; 128-pixel preflight fits at microbatch **16**, accumulation **2**, with **3.56 GiB** peak CUDA allocation. Test-set metrics remain unevaluated. See [3A/3B results](validation/stage3_results.md) and [3C launch record](validation/stage3c_launch.json).
+**Status, December 2, 2026:** Stages **1, 2, 3A, 3B, and 3C are complete**, including loss/native-grid review. **Retain 64 x 64**: validation FID **147.13** versus **159.72** at 128px; IS is **3.2466** versus **3.3326**. The 128px run costs about 3.4 times more without a compelling visual gain. **3D is authorized and being prepared** on this best validated configuration, changing only linear versus cosine noise schedule. Test-set metrics remain unevaluated. See [3C results](validation/stage3c_results.md).
 
 | Execution order | Current work / next action |
 | --- | --- |
@@ -15,10 +15,11 @@
 | Complete: 3B, learning rate 1e-4 | At **2,000 updates**, validation **FID 331.16**, aggregate **IS 1.1656**, using all 1,000 generated images for IS. This fails the FID promotion rule against the 2e-4 control at 2k (**FID 310.05, IS 1.2197**). |
 | Complete: 3B, learning rate 4e-4 | At **2,000 updates**, validation **FID 295.77**, aggregate **IS 1.2472**; all 1,000 images generated/evaluated. FID improves **4.61%** over the same-budget baseline, below the 5% gate. This short-run result does not establish its performance at 10k. |
 | Not triggered: 3B confirmation | Neither alternative met the gate: **FID <= 294.55** and aggregate **IS >= 1.1587** at 2k (unrounded thresholds used in code). Grids reviewed; retain the baseline. This does not establish the optimal learning rate at 10k. |
-| **Running: 3C, both resolutions** | 64px control is reused at 10k; 128px is training to a 2k stability pilot, then 10k total. It will generate/evaluate 1,000 images and export comparison tables, loss curves, and native grids automatically. |
-| Planned: 3D-3H | Not launched or included in the active 3C worker; select the validated resolution first. |
+| Complete: 3C, both resolutions | Both 10k models evaluated on 1,000 generated images. Native grids reviewed; select 64px for lower FID and cost. Full config saved in `best_after_3C.json`. |
+| Next: 3D | Compare linear/cosine at selected 64px, LR 2e-4, batch 32, T=1000, dropout 0.1, EMA 0.999; train cosine from scratch to 10k after a 2k stability pilot. |
+| Planned: 3E-3H | Not launched; carry forward the validated 3D choice first. |
 
-3A/3B used **64 x 64** models with **T=1,000 reverse diffusion steps per image**; optimizer-update counts are a separate quantity. Their raw worker records remain unchanged in `runs/stage3/status.json` and `selection.json`; completed visual review is in `post_run_review.json`. **Live 3C status is `runs/stage3/3C/status.json`**, its console is `3C/console.log`, and training updates are in `3C/resolution_128/losses.csv`. Result bundles remain under `runs/stage3/`.
+3A/3B raw worker records remain unchanged in `runs/stage3/status.json` and `selection.json`; completed review is in `post_run_review.json`. 3C results/review are in `3C/comparison.csv` and `3C/post_run_review.json`. **3D phase status will be `runs/stage3/3D/status.json`**, with `3D/console.log` and `3D/cosine/losses.csv`. All models retain **T=1,000 diffusion steps**, separate from optimizer-update counts.
 
 **Verified data:** reuse `data/histopathology/`: **5,179 PNG images, all 256 x 256 RGB**, all successfully decoded, with no exact file or decoded-pixel duplicates. The images occupy 527,968,015 bytes (about 504 MiB). Patient/slide identities and diagnostic labels are not established. Existing [audit](data/inspection/dataset_audit.json), [manifest](data/inspection/dataset_manifest.json), and [contact sheet](data/inspection/real_image_contact_sheet.png) document the completed inspection. No further dataset download or repeated inspection is planned. [Dataset source](https://www.kaggle.com/datasets/rushilprajapati/data-final).
 
@@ -120,7 +121,7 @@ Completion means a measured, reproducible baseline, not a promised quality thres
 
 ## Stage 3 - Sequential hyperparameter tuning
 
-**Scope:** 3A-3H are the planned sequence; optional additions are the 20k extension, dropout 0.3 for cosine, and repeat-seed checks. The homework requires a measured DDPM baseline and report evidence; this tuning sequence extends that work. Execute one stage at a time, not a Cartesian sweep. The current authorized execution covers **3C only**; later stages follow resolution selection.
+**Scope:** 3A-3H are the planned sequence; optional additions are the 20k extension, dropout 0.3 for cosine, and repeat-seed checks. Execute one stage at a time, not a Cartesian sweep. The current authorized execution is **3D using the completed 3C selection**; later stages follow its validated schedule choice.
 
 ### Shared comparison and selection rules
 
@@ -138,7 +139,7 @@ Each unchecked row requires a controlled comparison, saved evidence, and a recor
 | --- | --- | --- |
 | [x] **3A** | Training progression: **2k, 5k, 10k**; optional **20k** | Complete: metrics, loss curves, aligned grids, and duration analysis saved. Retain **10k**; FID improves a further **6.43%** from 5k, with coarse detail still visible. Improvement slows; convergence is not established. Optional 20k deferred. |
 | [x] **3B** | Learning rate: **1e-4, 2e-4, 4e-4** | Complete: matched 2k screens, grid/loss review, runtime, and no-promotion decision saved. Retain **2e-4**; 4e-4's **4.61%** FID improvement misses the 5% gate. The alternatives' quality at 10k remains unknown. |
-| [ ] **3C - running** | Resolution: **64 x 64, 128 x 128** | Does added cellular detail justify the cost? Reuse the 64px control and train 128px at the confirmed 3A/3B setting, with channel widths, blocks, attention placement, and batch fixed. Preflight passes with the original microbatch. Deliver FID/IS, cost table, and **native-resolution** grids/detail inspection. |
+| [x] **3C** | Resolution: **64 x 64, 128 x 128** | Complete: matched 10k comparison, metrics, losses, native-grid review, and cost saved. Select **64px**: FID 147.13 vs 159.72; 128px is about 3.4 times more expensive. IS 3.2466 vs 3.3326 and finer 128px textures do not outweigh FID/cost. |
 | [ ] **3D** | Noise schedule: **linear, cosine** | Does changing noise allocation improve quality? Compare the original linear schedule with cosine (`s=0.008`, beta cap 0.999), keeping epsilon-MSE and fixed posterior variance. Deliver schedule/SNR plots, metrics, grids, and the chosen schedule. Use the [authors' cosine definition](https://github.com/openai/improved-diffusion/blob/main/improved_diffusion/gaussian_diffusion.py). |
 | [ ] **3E** | U-Net capacity: base channels **32 / 64 / 128** (small / current / large) | Does extra capacity improve quality enough to justify memory/runtime? Keep multipliers **[1,2,2,4]**, four levels, residual-block count, attention placement, and time embedding **64 -> 256** fixed. Deliver quality/cost table including measured parameters and memory; vary only convolutional base width. |
 | [ ] **3F** | Dropout: **0, 0.1, 0.2**; optional **0.3 if cosine was selected** | Does regularization improve generation/generalization? Keep the selected architecture and all other settings fixed. Deliver loss curves, FID/IS, grids, and selected dropout; do not select from the train-validation MSE gap alone. |
@@ -147,14 +148,22 @@ Each unchecked row requires a controlled comparison, saved evidence, and a recor
 
 **Completed 3A/3B execution:** `python -m histoddpm.study` ran only these two stages; it does not implement 3C-3H. Its unchanged 3B promotion heuristic required at least **5% lower screening FID** and no more than **5% lower aggregate IS**, with at most one 10k promotion. Neither alternative qualified. This is a screening rule, not significance or evidence that 4e-4 cannot improve with longer training. Saved images have been reviewed: 2k has strong repeating texture artifacts; 5k/10k show more varied tissue-like structure, with fine-detail limitations. Do not rerun completed evaluations.
 
-### 3C - running: 128-pixel confirmation against the saved 64-pixel control
+### 3C - complete: 128-pixel confirmation against the saved 64-pixel control
 
 - [x] Validate/reuse the completed 64-pixel 10k checkpoint and evaluation; save its configuration, identity, and curves under `runs/stage3/3C/resolution_64/`.
 - [x] Pass 28 server tests and the 128-pixel memory/throughput check: microbatch 16 / accumulation 2, **0.277 s/update** synthetic timing, **3.56 GiB** peak allocation. See `validation/stage3c_preflight.json`; compute-only 10k estimate is about 46 minutes, excluding validation, saving, and generation.
-- [ ] Finish **128-pixel training from scratch to 10k updates** at **LR 2e-4**, **linear T=1,000**, **dropout 0.1**, **EMA 0.999**, and **effective batch 32**. Current channels/blocks/attention/time embedding, microbatch/accumulation, seeds, and splits match the control; only resolution changes.
-- [ ] Use a **2k stability pilot**, save 5k/10k checkpoints, and continue if stable. Stage 3A shows that 2k can be severely undertrained; a small preview is diagnostic, not a quality score or reason by itself to reject higher resolution.
-- [ ] At 10k, generate **1,000 images** and compute the fixed validation FID/IS protocol. Reuse the existing **64-pixel 10k** evaluation (**FID 147.13, IS 3.2466**): both arms have **320,000 image presentations**. Any additional formal screening evaluation must use the same full counts/protocol.
-- [ ] Compare native-resolution details as well as FID/IS, loss curves, runtime, and peak memory. Save all outputs under `runs/stage3/3C/`; choose the validated resolution before 3D. Keep test metrics unused. `python -m histoddpm.resolution_study` is the active batch worker.
+- [x] Finish 128-pixel training from scratch to **10k updates**, with only resolution changed; training took **2957.2 s**.
+- [x] Complete the **2k stability pilot** and retain 5k/10k checkpoints.
+- [x] Generate/evaluate **1,000 images** at 10k: **FID 159.72, IS 3.3326**, sampling **4403.7 s**. Both resolutions received **320,000 image presentations**.
+- [x] Review native detail, loss curves, FID/IS and cost; retain **64px** and save `best_after_3C.json`. Lower 128px MSE is diagnostic, not evidence of superior generation. Test metrics remain unused.
+
+### 3D - selected configuration plus noise-schedule comparison
+
+- [x] Carry forward the full validated 3C configuration: **64px, LR 2e-4, base channels 64, dropout 0.1, EMA 0.999, batch 32, T=1000, 10k updates**. Preserve/reuse its linear checkpoint and validation scores.
+- [x] Implement/test cosine (`s=0.008`, beta cap 0.999) and exact legacy-linear compatibility. Keep epsilon-MSE, posterior variance and network unchanged.
+- [ ] Pass server tests/preflight, train a **fresh cosine model** through a 2k stability pilot and then **10k total updates** if finite/stable. Based on 3A, do not select from undertrained 2k MSE/previews.
+- [ ] Generate/evaluate 1,000 images at 10k with the fixed validation protocol. Export schedule/SNR plots, loss curves, metrics, runtime, and native grids under `runs/stage3/3D/`.
+- [ ] Review FID first, with IS, images and cost; save the selected full config before 3E. No 3E launch or test evaluation is included.
 
 ### Controls for diffusion length and batch size
 
@@ -179,8 +188,8 @@ This preserves the T=1000 reference and matches terminal SNR across T. Check pos
 | Original baseline | `configs/baseline_64.json`, 10k updates | 147.13 | 3.2466 | -- / 0.00 | Immutable reference |
 | 3A | 10k; `best_after_3A.json` | 147.13 | 3.2466 | 0.00 / 0.00 | Complete; 20k deferred |
 | 3B | Retain 2e-4 at 10k; `best_after_3B.json` | 147.13 | 3.2466 | 0.00 / 0.00 | Complete; 2k FID: 1e-4 = 331.16, 4e-4 = 295.77; neither promoted |
-| 3C | Running; selected resolution pending | -- | -- | -- | 64px control reused; 128px training to 10k |
-| 3D | Pending | -- | -- | -- | Carry forward best 3C config |
+| 3C | Retain 64px; `best_after_3C.json` | 147.13 | 3.2466 | 0.00 / 0.00 | Complete; 128px FID 159.72, ~3.4x cost |
+| 3D | Preparing; selected schedule pending | -- | -- | -- | Use best 3C config; only noise schedule changes |
 | 3E | Pending | -- | -- | -- | Carry forward best 3D config |
 | 3F | Pending | -- | -- | -- | Carry forward best 3E config |
 | 3G | Pending | -- | -- | -- | Carry forward best 3F config |
@@ -191,7 +200,7 @@ This preserves the T=1000 reference and matches terminal SNR across T. Check pos
 
 - [x] 3A/3B computation finishes successfully; screening results and the no-promotion decision are saved.
 - [x] Complete qualitative review and document 3A/3B results, measured costs, retained configuration, and limitations in `validation/stage3_results.md` and `runs/stage3/post_run_review.json`.
-- [ ] Complete and analyze 3C before 3D.
+- [x] Complete/analyze 3C, review native grids, record its full validated configuration, and use it as the 3D control.
 - [ ] Each subsequent stage has matched-budget evidence and a full validated configuration to carry forward; compute-limited omissions are explicit, never reported as completed.
 - [ ] After 3H, freeze the selected hyperparameters and train or continue that **unchanged configuration** sufficiently, using validation progression to justify any extension beyond the confirmed budget.
 - [ ] Compare final validation quality, native images, and compute with the original 10k baseline. If the winner receives more training, also use a baseline control at matched exposure to distinguish tuning gains from extra training; keep the original baseline as an additional reference.

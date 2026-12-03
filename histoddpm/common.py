@@ -89,10 +89,13 @@ def build_model(config):
 
 def build_diffusion(config):
     from .diffusion import GaussianDiffusion
-    return GaussianDiffusion(config["timesteps"], config["beta_start"], config["beta_end"])
+    return GaussianDiffusion(config["timesteps"], config["beta_start"], config["beta_end"],
+                             noise_schedule=config.get("noise_schedule", "linear"))
 
 
 def validate_config(config):
+    if config.get("noise_schedule", "linear") not in ("linear", "cosine"):
+        raise ValueError("noise_schedule must be linear or cosine")
     if config["image_size"] % (2 ** (len(config["channels"]) - 1)):
         raise ValueError("image_size must be divisible by the U-Net downsampling factor")
     for key in ["microbatch", "accumulation", "max_updates", "eval_batch_size", "cpu_threads",
