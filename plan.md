@@ -7,7 +7,7 @@
 | 3. Experiment and analyze | Compare checkpoints; conduct limited learning-rate tuning; optionally compare resolutions | Controlled comparisons, result tables, aligned image grids, conclusions |
 | 4. Prepare report results | Freeze model choices, compute final test scores, collect figures and experiment notes | Results package ready for a two-page NeurIPS report; no report document required |
 
-**Status:** Stage 1 is complete: local diagnostics and all 22 tests on DSMLP passed, and the GPU preflight passed. Stage 2 baseline training has been launched on a medium GPU, with a 2k pilot/preview followed by automatic resume to 10k updates. See `validation/DSMLP.md`. Optional tuning, resolution experiments, and final FID/IS evaluation have not been run.
+**Status:** Stages 1-2 are complete. The 64-pixel baseline trained for 10k updates and generated 1,000 EMA samples; validation FID is 147.13 and aggregate IS is 3.2466 (split IS 3.1375 +/- 0.1315). See `validation/DSMLP.md` and `validation/baseline_64_scores.json`. Next: Stage 3A checkpoint comparison. No new training variants or final test-set evaluation have been run.
 
 **Verified data:** reuse `data/histopathology/`: **5,179 PNG images, all 256 x 256 RGB**, all successfully decoded, with no exact file or decoded-pixel duplicates. The images occupy 527,968,015 bytes (about 504 MiB). Patient/slide identities and diagnostic labels are not established. Existing [audit](data/inspection/dataset_audit.json), [manifest](data/inspection/dataset_manifest.json), and [contact sheet](data/inspection/real_image_contact_sheet.png) document the completed inspection. No further dataset download or repeated inspection is planned. [Dataset source](https://www.kaggle.com/datasets/rushilprajapati/data-final).
 
@@ -82,10 +82,10 @@ Starting at 64 pixels and 10k updates is a smaller first experiment than the pre
 
 ### Run the reference experiment
 
-- [ ] Train the baseline to **10k optimizer updates**. Inspect the 2k pilot checkpoint for finite losses, valid samples, and workable throughput before continuing.
-- [ ] Record per-update training MSE and validation MSE every 1k updates. Use a fixed validation bank of four noise/timestep draws per image, one timestep from each quartile. Label raw-model training loss and EMA validation loss distinctly.
-- [ ] Save resumable checkpoints every 1k updates, retaining the **2k/5k/10k** models. Use the **10k EMA checkpoint as the fixed baseline reference**; Stage 3 may select another checkpoint using validation results.
-- [ ] Generate **1,000 RGB PNGs** from that reference, plus a predetermined 4 x 4 example grid. Save the configuration, checkpoint identity, sample indices, and seeds.
+- [x] Train the baseline to **10k optimizer updates**. Inspect the 2k pilot checkpoint for finite losses, valid samples, and workable throughput before continuing.
+- [x] Record per-update training MSE and validation MSE every 1k updates. Use a fixed validation bank of four noise/timestep draws per image, one timestep from each quartile. Label raw-model training loss and EMA validation loss distinctly.
+- [x] Save resumable checkpoints every 1k updates, retaining the **2k/5k/10k** models. Use the **10k EMA checkpoint as the fixed baseline reference**; Stage 3 may select another checkpoint using validation results.
+- [x] Generate **1,000 RGB PNGs** from that reference, plus a predetermined 4 x 4 example grid. Save the configuration, checkpoint identity, sample indices, and seeds.
 
 ### Fixed evaluation protocol
 
@@ -99,11 +99,11 @@ Adapt the [assigned PyTorch-Ignite evaluation code](https://pytorch-ignite.ai/bl
 
 **Stage 2 acceptance criteria: baseline complete when all outputs exist:**
 
-- [ ] Baseline configuration, split lists, seeds, actual update count, GPU identity, and runtime record.
-- [ ] Resumable 2k/5k/10k checkpoints and the final EMA weights.
-- [ ] Raw training/validation loss CSV and a labeled loss-curve figure.
-- [ ] Exactly 1,000 generated PNGs, their sample manifest, and a 4 x 4 grid.
-- [ ] Validation FID/IS in machine-readable JSON/CSV, including real/fake counts and feature/preprocessing definitions.
+- [x] Baseline configuration, split lists, seeds, actual update count, GPU identity, and runtime record.
+- [x] Resumable 2k/5k/10k checkpoints and the final EMA weights.
+- [x] Raw training/validation loss CSV and a labeled loss-curve figure.
+- [x] Exactly 1,000 generated PNGs, their sample manifest, and a 4 x 4 grid.
+- [x] Validation FID/IS in machine-readable JSON/CSV, including real/fake counts and feature/preprocessing definitions.
 
 Completion means a measured, reproducible baseline, not a promised quality threshold. More training is justified by the progression analysis rather than assumed in advance.
 
@@ -159,7 +159,7 @@ Use validation data for all tuning and model selection. Keep the original baseli
 
 ## Appendix - Minimal DSMLP setup
 
-- Target: `ECE285_FA26_002 - Qi Cao [FA26]`, container `ghcr.io/ucsd-ets/scipy-ml-notebook:2025.1-stable`, **8 CPUs, 16 GB system RAM, one GPU [medium]**. GPU model/VRAM are not yet verified; check them before selecting microbatch size.
+- Target: `ECE285_FA26_002 - Qi Cao [FA26]`, container `ghcr.io/ucsd-ets/scipy-ml-notebook:2025.1-stable`, **8 CPUs, 16 GB system RAM, one GPU [medium]**. Verified GPU: RTX PRO 6000 Blackwell Max-Q MIG 1g.24gb; microbatch 16 / accumulation 2 fits.
 - Local Python/PyTorch are available with CPU-only torch; use local checks where practical. Reuse the DSMLP container's compatible CUDA/PyTorch stack and record resolved versions rather than replacing it blindly.
 - Required tools: PyTorch, torchvision, PyTorch-Ignite, NumPy, Pillow, SciPy, Matplotlib, and tqdm. Start with two data-loader workers; choose persistent storage for images, checkpoints, and results.
-- Transfer the existing Histopathology folder when ready; the split and inspected hash manifests are versioned. See `README.md` for commands and `validation/README.md` for the local verification record. Full baseline training and optional experiments have not been launched.
+- The existing Histopathology data and checkpoints are on the persistent ECE285 workspace; no new download is needed for experiments. See `README.md` for commands and `validation/DSMLP.md` for completed baseline results. Use validation data for Stage 3 and reserve test data for Stage 4.

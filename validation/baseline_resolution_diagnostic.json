@@ -1,0 +1,17 @@
+{
+  "matched_64_reference_fid": 97.6598958244258,
+  "resize_only_fid": 80.18173062370971,
+  "count_each": 518,
+  "primary_score_unchanged": true,
+  "protocol": {
+    "metric": "Ignite FID / torchvision Inception-v3 / 2048-D",
+    "weights": "IMAGENET1K_V1",
+    "weight_sha256": "0cc3c7bd75056d25e46cba549dc184522069b81e9787eff6df84f397bd52a5ef",
+    "torch": "2.9.1+cu128",
+    "torchvision": "0.24.1+cu128",
+    "ignite": "0.5.5",
+    "transform": "ImageClassification(\n    crop_size=[299]\n    resize_size=[342]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BILINEAR\n)",
+    "real_source": "unchanged original PNGs, independent of training resolution"
+  },
+  "note": "Supplemental diagnostic only: matched_64 resizes real validation images to 64 before Inception; resize_only compares those same real images before/after resizing. Neither is interchangeable with primary native-reference FID, and resize_only is not a theoretical minimum. Test split untouched."
+}

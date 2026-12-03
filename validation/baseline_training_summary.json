@@ -1,0 +1,9 @@
+{
+  "completed_updates": 10000,
+  "target_updates": 10000,
+  "interrupted": false,
+  "consumed_microbatches": 20000,
+  "elapsed_seconds": 862.1128036323935,
+  "effective_batch": 32,
+  "split_sha256": "63a6183501f9732d705f5320fbd5c259481c6b552641a767e410f8cc77eb4337"
+}

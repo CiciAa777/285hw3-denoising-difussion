@@ -2,7 +2,8 @@
 
 Baseline training was launched on December 2, 2026, after downloading and hash-verifying all
 5,179 Histopathology images, passing all 22 tests, and passing the actual GPU preflight.
-This is an ongoing run, not a completed training/evaluation result.
+Training and Stage 2 validation evaluation are complete. The 10k EMA model generated 1,000 images;
+the test split and optional training experiments remain unused.
 
 | Item | Measured / configured value |
 | --- | --- |
@@ -16,6 +17,36 @@ This is an ongoing run, not a completed training/evaluation result.
 | Configuration | Unchanged `configs/baseline_64.json`; effective batch 32 |
 | Preflight | 0.0762 seconds/update; 1,194,485,760 bytes peak CUDA allocation |
 | Full four-image sampling check | 1,000 steps, 7.86 seconds |
+| Completed training | 10,000 updates, uninterrupted; 862.11 seconds (14 min 22 sec) |
+| Final train MSE | 0.0291884, averaged over the final 1,000 updates |
+| Final EMA validation MSE | 0.0274246, fixed stratified noise/timestep bank |
+| Validation FID | 147.1286; 518 original real / first 518 generated images, 2048-D torchvision features |
+| Aggregate Inception Score | 3.24662 on all 1,000 generated images |
+| Split Inception Score | 3.13755 +/- 0.13153, ten groups of 100; spread is over sample groups, not training seeds |
+| Full image generation | 1,000 EMA images, seed 2027, batch 16, all 1,000 DDPM steps; 1284.84 seconds |
+
+Machine-readable results: [primary scores](baseline_64_scores.json),
+[training summary](baseline_training_summary.json), and
+[checkpoint loss table](baseline_checkpoint_losses.csv). No numerical warnings were reported.
+
+Validation MSE decreased from 0.04565 at 2k to 0.02824 at 5k and 0.02742 at 10k. The 5k-to-10k
+improvement is 2.9%. Fixed-seed 10k samples show substantially clearer tissue/nuclear structures
+than the noisy 2k preview, but remain blurry in places; loss alone is not a perceptual quality score.
+
+Supplemental diagnostics, each using 518 images per side and no test data:
+
+- [Real-real reference](baseline_real_real_reference.json): FID 55.54 between the first 518 training
+  originals and all validation originals. This is context for finite-sample/data variation, not a minimum.
+- [Resolution diagnostic](baseline_resolution_diagnostic.json): FID 97.66 when the real reference is
+  also resized to 64 before Inception; resizing the same real validation images from 256 to 64 alone
+  produces a native-versus-resized FID of 80.18. These are distinct protocols, are not additive, and
+  do not replace the primary native-reference score for future resolution comparisons.
+
+The next planned work is matched 2k/5k/10k checkpoint evaluation, then bounded learning-rate tuning,
+with a 64-versus-128 experiment optional. Do not infer convergence or image novelty from MSE alone.
+Native BLAS/LAPACK threads should be bounded along with PyTorch threads; the evaluation command
+was rerun with four native threads after detecting oversubscription. The generated images and
+metric definition were unchanged.
 
 The synthetic benchmark estimates about 13 minutes of compute for 10k updates; actual duration
 also includes data loading, validation, checkpointing, and the pilot preview. Exact measurements
@@ -35,6 +66,8 @@ Important files, relative to that directory:
 - `runs/baseline_64/losses.csv`: per-update training MSE and periodic EMA validation MSE.
 - `runs/baseline_64/checkpoints/`: every-1k checkpoints and `latest.pt`.
 - `runs/baseline_64/pilot_samples/`: preview produced after the 2k pilot.
+- `runs/baseline_64/generated_010000/`: all 1,000 final-baseline samples, grid, and sample manifest.
+- `runs/baseline_64/scores_010000.json`: complete validation metrics and protocol metadata.
 - `runs/baseline_64/training_summary.json`: completed phase/update count.
 - `report_assets/baseline/`: loss figures produced when the 10k run finishes.
 
@@ -47,6 +80,7 @@ kubectl exec xix015-hw3-ddpm -- tail -n 10 /home/xix015/285hw3-denoising-difussi
 ```
 
 The project directory is on the persistent ECE285 workspace filesystem. Dataset files, trained
-checkpoints, and run outputs are excluded from Git. No final FID/IS scores or optional experimental
-results are claimed by this launch record. Release the dedicated pod after the work is finished
-using `kubectl delete pod xix015-hw3-ddpm`.
+checkpoints, and generated images are excluded from Git; small result summaries are versioned.
+No test-set FID/IS scores or optional model-comparison results are claimed here. The monitoring
+commands above apply while the pod exists. After releasing it, launch a new medium GPU into the same
+ECE285 workspace and reuse the existing repository, dataset, checkpoints, and feature cache.

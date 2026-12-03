@@ -1,0 +1,17 @@
+{
+  "fid": 55.53924994467616,
+  "reference": "first 518 original training images versus all 518 original validation images",
+  "real_count_each": 518,
+  "protocol": {
+    "metric": "Ignite FID / torchvision Inception-v3 / 2048-D",
+    "weights": "IMAGENET1K_V1",
+    "weight_sha256": "0cc3c7bd75056d25e46cba549dc184522069b81e9787eff6df84f397bd52a5ef",
+    "torch": "2.9.1+cu128",
+    "torchvision": "0.24.1+cu128",
+    "ignite": "0.5.5",
+    "transform": "ImageClassification(\n    crop_size=[299]\n    resize_size=[342]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BILINEAR\n)",
+    "real_source": "unchanged original PNGs, independent of training resolution"
+  },
+  "warnings": [],
+  "interpretation": "Finite-sample real-real reference for context, not a theoretical minimum or a generative-model score. No test images used."
+}

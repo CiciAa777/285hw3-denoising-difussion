@@ -1,0 +1,39 @@
+{
+  "fid": 147.12861061852232,
+  "inception_score": 3.2466192112022823,
+  "is_split_mean": 3.137547016143799,
+  "is_split_std": 0.1315293312072754,
+  "is_splits": 10,
+  "is_images_per_split": 100,
+  "fid_real_count": 518,
+  "fid_fake_count": 518,
+  "is_count": 1000,
+  "warnings": [],
+  "protocol": {
+    "metric": "Ignite FID / torchvision Inception-v3 / 2048-D",
+    "weights": "IMAGENET1K_V1",
+    "weight_sha256": "0cc3c7bd75056d25e46cba549dc184522069b81e9787eff6df84f397bd52a5ef",
+    "torch": "2.9.1+cu128",
+    "torchvision": "0.24.1+cu128",
+    "ignite": "0.5.5",
+    "transform": "ImageClassification(\n    crop_size=[299]\n    resize_size=[342]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BILINEAR\n)",
+    "real_source": "unchanged original PNGs, independent of training resolution"
+  },
+  "split": "validation",
+  "split_sha256": "63a6183501f9732d705f5320fbd5c259481c6b552641a767e410f8cc77eb4337",
+  "real_cache_key": "8b302fecc308aff2b1c0f83c00351272c3554f5bc7606771da89dddaf7c3fe6d",
+  "checkpoint_sha256": "75004fd00495b1730c57ff635184cae0ac8c8c74cbec8cdeb7fe4f2a7b5bce2b",
+  "update": 10000,
+  "image_size": 64,
+  "learning_rate": 0.0002,
+  "generated_directory": "/home/xix015/285hw3-denoising-difussion/runs/baseline_64/generated_010000",
+  "sample_seed": 2027,
+  "sample_batch_size": 16,
+  "sampling_steps": 1000,
+  "sampling_seconds": 1284.8428409658372,
+  "limitations": [
+    "Small, rank-deficient real-reference covariance",
+    "ImageNet features do not establish clinical validity",
+    "Not numerically interchangeable with TTUR/clean-fid"
+  ]
+}

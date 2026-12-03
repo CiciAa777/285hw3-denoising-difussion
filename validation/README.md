@@ -1,7 +1,8 @@
 # Local verification and remaining GPU check
 
 The local checks below are complete. Subsequently, all 22 tests and the GPU preflight passed
-on DSMLP, and baseline training was launched. See [DSMLP.md](DSMLP.md) for that run record.
+on DSMLP. Baseline training and validation FID/IS evaluation are now complete.
+See [DSMLP.md](DSMLP.md) for the run record and measured quality scores.
 
 Checks completed locally on December 2, 2026:
 
