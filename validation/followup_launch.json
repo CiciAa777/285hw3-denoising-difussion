@@ -1,0 +1,72 @@
+{
+  "study": "followup",
+  "pod": "xix015-hw3-followup",
+  "requested_at_utc": "2026-12-04T05:03:20.138058+00:00",
+  "code_commit": "f3ac9f61e89f7b17e399025e6af42b9840971ada",
+  "source_authorization_sha256": "0579f679980663e697291e724d90460b62226ba8e35cdcb418b65fb771132836",
+  "course": "ECE285_FA26_002",
+  "image": "ghcr.io/ucsd-ets/scipy-ml-notebook:2025.1-stable",
+  "node_selector": {
+    "gpu-class": "medium"
+  },
+  "resources": {
+    "requests": {
+      "nvidia.com/gpu": "1",
+      "cpu": "4",
+      "memory": "8Gi"
+    },
+    "limits": {
+      "nvidia.com/gpu": "1",
+      "cpu": "8",
+      "memory": "16Gi"
+    }
+  },
+  "worker": "cd \"$HOME/285hw3-denoising-difussion\" && mkdir -p runs/stage3/followup && export OPENBLAS_NUM_THREADS=4 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 && python -m unittest discover -s tests -v > runs/stage3/followup/tests.log 2>&1 && dd if=/dev/zero of=runs/stage3/followup/quota_probe_64mb.tmp bs=1M count=64 conv=fsync status=none && unlink runs/stage3/followup/quota_probe_64mb.tmp && python -u -m histoddpm.followup_study > runs/stage3/followup/console.log 2>&1",
+  "comparisons": [
+    {
+      "stage": "R1",
+      "factor": "learning_rate",
+      "candidate": 0.0004,
+      "control": 0.0002,
+      "budget": "10k total; resume original 2k LR candidate exactly"
+    },
+    {
+      "stage": "R2",
+      "factor": "base_channels",
+      "candidate": 128,
+      "starting_point": "R1 lowest validation FID; reuse old large trial if config matches"
+    },
+    {
+      "stage": "R3",
+      "factor": "dropout",
+      "candidate": 0,
+      "starting_point": "R2 lowest validation FID"
+    },
+    {
+      "stage": "R4",
+      "factor": "timesteps",
+      "candidate": 500,
+      "starting_point": "R3 lowest validation FID; matched reference cumulative noise"
+    }
+  ],
+  "selection_policy": "Lowest observed validation FID; no fixed percent-improvement gate. Record IS, grids and compute; final visual review required.",
+  "max_updates_per_model": 10000,
+  "image_presentations_per_model": 320000,
+  "test_split_used": false,
+  "outputs": "runs/stage3/followup/",
+  "storage_policy": "New runs retain final plus current resume; old LR preserves original 2k; earlier completed stages remain intact.",
+  "node": "its-dsmlp-n03.ucsd.edu",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition MIG 1g.24gb",
+  "tests_passed": 53,
+  "workspace_write_sync_probe": "Passed, 64 MiB",
+  "verified_phase": "R1 LR4e-4 resumed training",
+  "verified_updates": 2106,
+  "verified_at_pst": "2026-12-03 21:04:06 PST",
+  "parameters": 13045443,
+  "seconds_per_optimizer_update": 0.07563690878450871,
+  "peak_cuda_allocated_bytes": 1194485760,
+  "original_2k_checkpoint_sha256": "04929c19dd436835cc2e1f9368c65998f142b56115bac1eb9b752c7224850c2f",
+  "original_2k_evidence_archived": "R1/resume_source/",
+  "removed_completed_pod_record": "xix015-hw3-stage3g",
+  "prior_persistent_results_preserved": true
+}

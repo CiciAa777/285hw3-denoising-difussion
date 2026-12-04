@@ -342,3 +342,32 @@ tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-di
 
 
 **Experiments closed after 3G at the user's request.** Batch-size tuning (3H), 20k extensions and further training are removed from scope. The existing T=500 10k checkpoint is frozen. No training is running or queued by the completed study worker. See [closure](experiment_closure.json), [consolidated results](experiment_summary.md), and [all comparison rows](experiment_results.csv). Final test metrics remain pending; the current summary uses saved validation scores only. Tables/plots regenerate with `python -m histoddpm.summarize`, which does not train or recompute metrics.
+
+
+## Threshold-free follow-up - running
+
+User explicitly reopened experiments and confirmed the existing DSMLP medium GPU.
+Launched December 3 around **21:03 PST** as `xix015-hw3-followup`, code `f3ac9f6`,
+original Blackwell MIG node `its-dsmlp-n03.ucsd.edu`. All **53 local/server tests**,
+64 MiB write/fsync probe and R1 preflight passed: **0.0756 s/update**, **1.11 GiB**
+peak CUDA allocation, microbatch 16 / accumulation 2. R1 training was verified at
+**2,106 updates, 21:04:06 PST**, after restoring the exact original LR4e-4 2k state.
+Original 2k checkpoint SHA remains `04929c19dd436835cc2e1f9368c65998f142b56115bac1eb9b752c7224850c2f`;
+pre-extension config/environment/summary/losses are saved at `followup/R1/resume_source/`.
+See [launch](followup_launch.json), [preflight](followup_preflight_r1.json), and
+[authorization](followup_authorization.json). The completed 3G pod record was removed
+for admission quota; earlier persistent results and milestones remain intact.
+
+Worker: `python -m histoddpm.followup_study`. Ordered comparisons at 10k total updates:
+LR2e-4/4e-4 -> base64/128 -> dropout0.1/0 -> T1000/500. Each stage starts from the
+lowest observed validation FID of the preceding comparison, without a percentage or
+IS-ratio gate. Exact compatible trials are reused. Fixed 1000-image validation evaluation,
+FID518/518, IS1000, seed2027, sample batch16; no 3H or test evaluation. Fresh trials
+retain final/current checkpoints only; the old LR preserves its original 2k checkpoint.
+The worker saves per-stage decisions/grids and a final provisional ranking for visual review.
+
+```bash
+kubectl get pod xix015-hw3-followup
+cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/followup/status.json
+tail -n 2 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/lr_4e-4/losses.csv
+```

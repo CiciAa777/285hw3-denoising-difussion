@@ -4,10 +4,10 @@
 | --- | --- | --- |
 | 1. Implement baseline - complete | Build and test the data pipeline, DDPM, U-Net, training, and sampling | Working small-scale run and explicit baseline configuration |
 | 2. Train and evaluate - complete | Train the 64 x 64 baseline; log losses, save models, generate images, compute metrics | Checkpoints, loss curves, 1,000 generated images, validation FID/IS |
-| 3. Tune sequentially - 3A-3G complete; follow-up preparing | Confirm LR, capacity, dropout and T without a percentage cutoff | Validated configuration after each stage, comparison tables/grids, quality and compute analysis |
+| 3. Tune sequentially - 3A-3G complete; follow-up running | Confirm LR, capacity, dropout and T without a percentage cutoff | Validated configuration after each stage, comparison tables/grids, quality and compute analysis |
 | 4. Prepare report results | Freeze model choices, compute final test scores, collect figures and experiment notes | Results package ready for a two-page NeurIPS report; no report document required |
 
-**Status, December 3, 2026:** **3A-3G are complete. The user has now reopened training for a threshold-free follow-up (R1-R4) on the existing DSMLP medium GPU.** Confirm the previously promising settings at matched 10k budgets and carry the lowest observed validation FID forward. The old 5% rule is historical, not a convention or a significance test. The prior T=500 efficiency model and dropout-0 nominal FID winner remain references. **3H remains removed.** See [follow-up authorization](validation/followup_authorization.json) and the new checklist below.
+**Status, December 3, 2026:** **3A-3G are complete. The user has now reopened training for a threshold-free follow-up (R1-R4) on the existing DSMLP medium GPU. **It is now running** as `xix015-hw3-followup`; LR 4e-4 was verified at **2,106 updates / 10k** at 21:04 PST. **53 local/server tests**, the synced storage probe and GPU preflight passed.** Confirm the previously promising settings at matched 10k budgets and carry the lowest observed validation FID forward. The old 5% rule is historical, not a convention or a significance test. The prior T=500 efficiency model and dropout-0 nominal FID winner remain references. **3H remains removed.** See [follow-up authorization](validation/followup_authorization.json) and the new checklist below.
 
 | Execution order | Current work / next action |
 | --- | --- |
@@ -22,7 +22,7 @@
 | Complete: 3F | Dropout 0/0.1/0.2 FID **142.58 / 147.13 / 146.11**, IS **3.3184 / 3.2466 / 3.3093**. Native grids reviewed; retain 0.1 under the small-difference rule, explicitly recording 0 as nominal winner. |
 | Complete: 3G | T=250/500/1000 FID **152.60 / 143.84 / 147.13**, IS **3.5391 / 3.2499 / 3.2466**. Select **T=500**: comparable native detail, lowest observed FID, **2.12x** faster sampling than T=1000. |
 
-Raw worker records are preserved; each stage's `post_run_review.json` records the subsequent review. **3G completed at 14:43 PST on December 3**; all grids were reviewed and `best_after_3G.json` selects **T=500**, separate from optimizer-update counts. The first-round worker finished. A separately authorized follow-up is being prepared; batch-size tuning remains removed.
+Raw worker records are preserved; each stage's `post_run_review.json` records the subsequent review. **3G completed at 14:43 PST on December 3**; all grids were reviewed and `best_after_3G.json` selects **T=500**, separate from optimizer-update counts. The first-round worker finished. The separately authorized follow-up is running; batch-size tuning remains removed.
 
 **Verified data:** reuse `data/histopathology/`: **5,179 PNG images, all 256 x 256 RGB**, all successfully decoded, with no exact file or decoded-pixel duplicates. The images occupy 527,968,015 bytes (about 504 MiB). Patient/slide identities and diagnostic labels are not established. Existing [audit](data/inspection/dataset_audit.json), [manifest](data/inspection/dataset_manifest.json), and [contact sheet](data/inspection/real_image_contact_sheet.png) document the completed inspection. No further dataset download or repeated inspection is planned. [Dataset source](https://www.kaggle.com/datasets/rushilprajapati/data-final).
 
@@ -247,13 +247,13 @@ Only the named factor changes at each step. Use the incoming lowest observed **v
 
 | Stage | Comparison | Action / deliverable |
 | --- | --- | --- |
-| [ ] R1 | LR **2e-4 vs 4e-4**, both **10k** | Reuse baseline; resume the original 4e-4 checkpoint from 2k with optimizer/EMA/scaler/RNG/config intact. Preserve original 2k evidence. Generate 1,000 images, evaluate, select lowest observed FID. |
+| [ ] R1 - running | LR **2e-4 vs 4e-4**, both **10k** | Reuse baseline; resume the original 4e-4 checkpoint from 2k with optimizer/EMA/scaler/RNG/config intact. Preserve original 2k evidence. Generate 1,000 images, evaluate, select lowest observed FID. |
 | [ ] R2 | Base channels **64 vs 128** | Start with R1's selected LR. Fix time embedding 64 -> 256; reuse the earlier large model only if its full config matches, otherwise train fresh to 10k. |
 | [ ] R3 | Dropout **0.1 vs 0** | Start from R2's selected full config. Reuse a compatible saved trial or train fresh to 10k. Carry the lower observed FID. |
 | [ ] R4 | **T=1000 vs 500** | Start from R3's selected config. Rediscretize the same finite reference noise curve; train each changed T separately to 10k and compare full-chain generation. |
 
 - [x] Prepare resumable orchestration and tests for threshold-free ranking, exact config reuse and carrying small improvements forward.
-- [ ] Pass local/server tests, storage write probe and GPU preflight; verify actual training before reporting launch.
+- [x] Pass **53 local/server tests**, a 64 MiB write/fsync probe and R1 preflight on the original Blackwell MIG medium GPU; **0.0756 s/update**, **1.11 GiB** peak allocation, microbatch 16 / accumulation 2. Verify exact-resume training at update **2,106**. Original 2k hash is unchanged and evidence archived; see `validation/followup_launch.json`.
 - [ ] Keep batch **32**, resolution **64**, linear reference schedule, EMA **0.999**, training seed **2026**, sample seed **2027**, batch **16**, FID **518/518**, IS **1,000** and feature preprocessing fixed.
 - [ ] Save configs, checkpoints, loss curves, 2k stability previews, 1,000-image evaluations, comparisons/decisions, runtime and checkpoint identities under `runs/stage3/followup/`.
 - [ ] Retain final/current checkpoints for fresh runs; keep the original LR 2k and all earlier completed-stage results. Compare against original baseline, prior dropout-0 FID winner and prior T=500 efficiency model.
