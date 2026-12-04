@@ -1,0 +1,46 @@
+{
+  "status": "authorized_preparing",
+  "authorized_at_utc": "2026-12-04T04:59:30.549990+00:00",
+  "supersedes_closure": "experiment_closure.json",
+  "environment": "Existing DSMLP medium GPU, explicitly confirmed by user",
+  "selection_policy": "Lowest observed validation FID; no fixed percent-improvement gate. Record IS, grids and compute; final visual review required.",
+  "comparisons": [
+    {
+      "stage": "R1",
+      "factor": "learning_rate",
+      "candidate": 0.0004,
+      "control": 0.0002,
+      "budget": "10k total; resume original 2k LR candidate exactly"
+    },
+    {
+      "stage": "R2",
+      "factor": "base_channels",
+      "candidate": 128,
+      "starting_point": "R1 lowest validation FID; reuse old large trial if config matches"
+    },
+    {
+      "stage": "R3",
+      "factor": "dropout",
+      "candidate": 0,
+      "starting_point": "R2 lowest validation FID"
+    },
+    {
+      "stage": "R4",
+      "factor": "timesteps",
+      "candidate": 500,
+      "starting_point": "R3 lowest validation FID; matched reference cumulative noise"
+    }
+  ],
+  "max_updates_per_model": 10000,
+  "effective_batch": 32,
+  "image_presentations": 320000,
+  "sample_count": 1000,
+  "sample_seed": 2027,
+  "sample_batch_size": 16,
+  "fid_real_count": 518,
+  "fid_fake_count": 518,
+  "test_split_used": false,
+  "batch_tuning_3H": "Still removed; not authorized by this follow-up",
+  "output": "runs/stage3/followup",
+  "storage_policy": "New runs retain final plus current resume; old LR preserves original 2k; earlier completed stages remain intact."
+}

@@ -18,7 +18,7 @@ from .train import train
 
 
 def screening_choice(baseline, alternatives, minimum_gain=0.05, minimum_is_ratio=0.95):
-    """Predeclared screening heuristic, not a significance test or final model selection."""
+    """Historical 3B heuristic. The follow-up study ranks FID without this cutoff."""
     eligible = [result for result in alternatives
                 if result["fid"] <= baseline["fid"]*(1-minimum_gain)
                 and result["inception_score"] >= baseline["inception_score"]*minimum_is_ratio]

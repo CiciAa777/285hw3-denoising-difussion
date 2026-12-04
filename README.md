@@ -296,3 +296,16 @@ This command uses saved CSVs and optional run grids/logs to generate tracked ove
 plots/tables under `validation/`, plus `report_assets/experiment_summary/` and its ZIP.
 It performs no training or Inception evaluation. See [plan](plan.md) and
 [closure record](validation/experiment_closure.json) before running any historical study command.
+
+
+## Threshold-free follow-up - current work
+
+The user reopened training after the first-round closure. Run `python -m histoddpm.followup_study`
+on the DSMLP medium GPU to confirm LR 4e-4 at 10k, then compare capacity 128, dropout 0,
+and T=500 sequentially from the lowest observed validation FID. There is **no percentage
+promotion threshold**. Reuse exact compatible runs; changed configs train from scratch.
+Outputs are `runs/stage3/followup/`, including decisions and fixed-count sample evaluation.
+The original 2k LR evidence is preserved before extension. Fresh trials retain only final/current
+checkpoints for storage. The worker stops for final grid review; it does not run 3H or test evaluation.
+See `validation/followup_authorization.json` and the updated plan; the older overview remains
+a first-round snapshot until follow-up results are reviewed.

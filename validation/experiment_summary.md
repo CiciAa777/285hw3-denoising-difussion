@@ -1,3 +1,5 @@
+> **First-round snapshot.** The user has since authorized threshold-free follow-up R1-R4. See [authorization](followup_authorization.json) and [current plan](../plan.md). Earlier scores remain valid; final model selection is reopened.
+
 # DDPM histopathology: completed experiment overview
 
 Experiments are closed after **3A-3G**. Batch-size tuning (3H), 20k extensions, repeat seeds and further training are not being run. This overview uses saved validation results only; final test scores remain pending.
