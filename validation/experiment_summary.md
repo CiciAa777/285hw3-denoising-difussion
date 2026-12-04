@@ -1,4 +1,4 @@
-> **Completed-results snapshot.** The follow-up was subsequently stopped by the user during generation. No new scores were computed; the 13 evaluations below remain the report evidence. See [stop record](followup_stop.json) and [report source](../report/main.tex).
+> **Completed-results snapshot.** The follow-up was subsequently stopped by the user during generation. No new scores were computed; the 13 evaluations below remain the report evidence. See [stop record](followup/stop.json) and [report source](../hw3_ddpm_overleaf.zip).
 
 # DDPM histopathology: completed experiment overview
 
@@ -139,16 +139,16 @@ For two NeurIPS pages, prioritize a compact setup/results table, the loss/progre
 
 All reported scores are **validation**, based on one training seed. The 518-image FID reference has rank-deficient 2048-D covariance and can give noisy small differences. ImageNet features are domain-mismatched, patient/slide grouping is unavailable, and 64px generation limits cellular detail. No clinical-validity, novelty or general-optimality claim is supported. These FID values are not interchangeable with clean-FID/TTUR scores.
 
-**No further experiments or training.** Final held-out baseline-versus-selected test evaluation remains pending as a separate reporting step, using seed 2028 after this frozen selection. No test images were used for metric-based selection. No report text is being typeset or compiled.
+**Experiments are stopped.** The user-edited final report is preserved as `hw3_ddpm_overleaf.zip` at the repository root. Test images were not scored; no further training or evaluation is scheduled.
 
 ## Reproducibility and source files
 
 - [All 19 comparison rows](experiment_results.csv), [13 unique evaluations](unique_evaluations.csv), and [source hashes / asset manifest](experiment_summary_manifest.json).
-- [Frozen full configuration and checkpoint identity](stage3g_selection.json); original baseline is `configs/baseline_64.json`.
-- Source tables: [3A](stage3a_results.csv), [3B](stage3b_results.csv), [3C](stage3c_results.csv), [3D](stage3d_results.csv), [3E](stage3e_results.csv), [3F](stage3f_results.csv), [3G](stage3g_results.csv).
+- [Frozen full configuration and checkpoint identity](stages/3G/selection.json); original baseline is `configs/baseline_64.json`.
+- Source tables: [3A](stages/3A/results.csv), [3B](stages/3B/results.csv), [3C](stages/3C/results.csv), [3D](stages/3D/results.csv), [3E](stages/3E/results.csv), [3F](stages/3F/results.csv), [3G](stages/3G/results.csv).
 - Split SHA256: `63a6183501f9732d705f5320fbd5c259481c6b552641a767e410f8cc77eb4337`.
 - Inception weight SHA256: `0cc3c7bd75056d25e46cba549dc184522069b81e9787eff6df84f397bd52a5ef`.
 - Final-model training code: `aff1350`; DSMLP Python 3.11.9, torch 2.9.1+cu128, torchvision 0.24.1+cu128, Ignite 0.5.5, CUDA 12.8.
 - Raw run configs, checkpoints, sample manifests/PNGs, CSV losses and per-stage review remain under `runs/stage3/` and original persistent run paths. The baseline and selected checkpoint hashes are preserved in their selection records.
 - Regenerate tables/plots locally: `python -m histoddpm.summarize`. Summary metrics use tracked CSV inputs; sample/loss figures additionally require the saved run grids/logs. The command performs no training or metric computation.
-- Evidence package: `report_assets/experiment_summary/` and `report_assets/experiment_summary.zip`; includes PNG/PDF plots, native example grids, baseline/selected loss CSVs, source/result tables and full configs.
+- Evidence package: `runs/analysis/experiment_summary/` and its ZIP (generated only when the summary script is run); includes PNG/PDF plots, native example grids, baseline/selected loss CSVs, source/result tables and full configs.

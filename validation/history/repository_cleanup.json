@@ -1,0 +1,27 @@
+{
+  "protected_archive": "hw3_ddpm_overleaf.zip",
+  "archive_sha256": "eaf3aa1827417d8332700dc275cab78d7f8d94b4a2cd0d17cad5f66759cc254f",
+  "archive_bytes_unchanged": true,
+  "archive_mtime_unchanged": true,
+  "preserved_run_data_files": 5557,
+  "original_result_metadata_hashes_verified": 41,
+  "comparison_rows": 19,
+  "unique_evaluations": 13,
+  "numeric_results_unchanged": true,
+  "markdown_links_verified": true,
+  "removed_redundant_folders": [
+    "report",
+    "report_assets",
+    "output",
+    "tmp"
+  ],
+  "removed_report_only_record": "validation/report_checks.json",
+  "historical_records": "docs/",
+  "grouped_results": "validation/stages/3A through 3G",
+  "summary_export_verified": true,
+  "summary_output_directory": "runs/analysis/experiment_summary",
+  "gpu_training_started": false,
+  "tests_passed": 53,
+  "test_log": "validation/checks/repository_cleanup_tests.log",
+  "relocated_records": 52
+}

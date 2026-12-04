@@ -115,7 +115,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", help="Run directory containing losses.csv")
     parser.add_argument("--scores", nargs="*", help="Comparable evaluation JSON files")
-    parser.add_argument("--output", default="report_assets")
+    parser.add_argument("--output", default="runs/analysis")
     parser.add_argument("--varying-factor", choices=["timesteps"],
                         help="Allow own full-chain lengths to differ only in the Stage 3G comparison")
     args = parser.parse_args()

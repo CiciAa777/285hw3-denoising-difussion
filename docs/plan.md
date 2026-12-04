@@ -1,3 +1,5 @@
+> Historical record. Current usage is in [README](../README.md); the result index is [validation/README](../validation/README.md). Commands and plain-text paths below may reflect the earlier repository layout. The final edited report is preserved in the root Overleaf ZIP.
+
 # DDPM histopathology: experiment roadmap
 
 | Stage | Tasks | Deliverables |
@@ -24,7 +26,7 @@
 
 Raw worker records are preserved; each stage's `post_run_review.json` records the subsequent review. **3G completed at 14:43 PST on December 3**; all grids were reviewed and `best_after_3G.json` selects **T=500**, separate from optimizer-update counts. The first-round worker finished. The follow-up was stopped by the user during R1 generation; remaining stages are cancelled and batch-size tuning remains removed.
 
-**Verified data:** reuse `data/histopathology/`: **5,179 PNG images, all 256 x 256 RGB**, all successfully decoded, with no exact file or decoded-pixel duplicates. The images occupy 527,968,015 bytes (about 504 MiB). Patient/slide identities and diagnostic labels are not established. Existing [audit](data/inspection/dataset_audit.json), [manifest](data/inspection/dataset_manifest.json), and [contact sheet](data/inspection/real_image_contact_sheet.png) document the completed inspection. No further dataset download or repeated inspection is planned. [Dataset source](https://www.kaggle.com/datasets/rushilprajapati/data-final).
+**Verified data:** reuse `data/histopathology/`: **5,179 PNG images, all 256 x 256 RGB**, all successfully decoded, with no exact file or decoded-pixel duplicates. The images occupy 527,968,015 bytes (about 504 MiB). Patient/slide identities and diagnostic labels are not established. Existing [audit](../data/inspection/dataset_audit.json), [manifest](../data/inspection/dataset_manifest.json), and [contact sheet](../data/inspection/real_image_contact_sheet.png) document the completed inspection. No further dataset download or repeated inspection is planned. [Dataset source](https://www.kaggle.com/datasets/rushilprajapati/data-final).
 
 ## Stage 1 - Baseline implementation
 

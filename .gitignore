@@ -14,11 +14,8 @@ dist/
 /runs/
 /report_assets/
 /tmp/
-/report/build/
-/output/pdf/compile_*.log
-/output/pdf/*.aux
-/output/pdf/*.log
-/output/pdf/*.out
+/report/
+/output/
 *.pt
 *.pth
 .env

@@ -14,7 +14,7 @@ and its evaluation were reused. No test-set metrics were computed.
 FID uses the same 518 native-original validation images and first 518 generated images.
 IS uses all 1,000 generated images. Feature/preprocessing definitions, real-cache and split
 identities, seed 2027, sampling batch 16, and full T=1000 sampling match exactly.
-Raw measurements and checkpoint identities: [stage3c_results.csv](stage3c_results.csv).
+Raw measurements and checkpoint identities: [stage3c_results.csv](results.csv).
 
 - [x] Complete 128px memory/throughput preflight, 2k stability preview, and 10k training.
 - [x] Save 2k/5k/10k checkpoints, training/validation losses, and curves.

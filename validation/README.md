@@ -1,40 +1,42 @@
-# Local verification and remaining GPU check
+# Saved experiment results
 
-The local checks below are complete. Subsequently, all 22 tests and the GPU preflight passed
-on DSMLP. Baseline training and validation FID/IS evaluation are now complete.
-See [DSMLP.md](DSMLP.md) for the run record and measured quality scores.
+This directory contains versioned scientific results and verification records, not dataset images.
+No experiments are currently running. The final edited report remains in the
+[root Overleaf ZIP](../hw3_ddpm_overleaf.zip).
 
-Checks completed locally on December 2, 2026:
+## Start here
 
-- Dataset hashes verified; committed split membership is 4,143 / 518 / 518 (seed 42).
-- Component tests cover data boundaries, forward moments, oracle reconstruction, posterior math,
-  final-step sampling, time conditioning, baseline-size forward/backward, EMA, exact CPU resume,
-  saved-EMA PNG generation, and fixed validation RNG behavior.
-- Ignite sanity tests use known feature/probability inputs. The real torchvision Inception wiring
-  is tested with **untrained weights**, producing 2,048 features and 1,000 normalized probabilities
-  without downloading the pretrained model. No real FID/IS quality results are claimed yet.
-- The separate 16-image, 16-pixel, 200-update fixed-bank diagnostic reduced mean MSE from
-  **0.49236278** (first 50 updates) to **0.00544168** (last 50). Its checkpoint roundtrip was exact,
-  and four finite samples completed all 1,000 reverse steps. This is not baseline training.
-- Plot tests verify PNG/PDF export and reject comparisons with different real reference images.
-- Two additional extraction tests verify the explicit DSMLP download helper rejects changed
-  image content and unsafe paths, while extracting only the expected Histopathology collection.
+- [Experiment overview](experiment_summary.md): settings, outcomes, selection decisions and limitations.
+- [All comparison rows](experiment_results.csv): 19 rows, including reused controls.
+- [Unique evaluations](unique_evaluations.csv): 13 distinct evaluated checkpoints.
+- [Figures](figures/): loss curves, progression, FID/IS overviews, quality/cost and generated samples.
+- [Source manifest](experiment_summary_manifest.json): source-table hashes and metric scope.
 
-The actual local test interpreter was Python 3.11.7 (`D:\apps\anaconda\python.exe`), with torch
-2.5.1+cpu. Additional testing packages were installed into ignored `.localdeps/`, not the global
-environment: torchvision 0.20.1+cpu, Ignite 0.5.5, NumPy 1.26.4, SciPy 1.14.1, SymPy 1.13.1 and
-mpmath 1.3.0. Isolated numeric wheels avoided an Anaconda OpenMP conflict. The earlier inspection's
-Python 3.14 interpreter is not the interpreter used for these tests.
+## Per-stage records
 
-To reproduce these local checks from PowerShell with that interpreter/environment:
+| Folder | Comparison |
+| --- | --- |
+| [3A](stages/3A/) | Baseline at 2k, 5k and 10k updates |
+| [3B](stages/3B/) | Learning-rate screening at matched 2k updates |
+| [3C](stages/3C/) | 64 vs 128 pixel resolution |
+| [3D](stages/3D/) | Linear vs cosine noise schedule |
+| [3E](stages/3E/) | U-Net base channels 32 / 64 / 128 |
+| [3F](stages/3F/) | Dropout 0 / 0.1 / 0.2 |
+| [3G](stages/3G/) | Diffusion length T=250 / 500 / 1000 |
 
-```powershell
-$env:PYTHONPATH = (Join-Path (Get-Location) '.localdeps')
-& 'D:\apps\anaconda\python.exe' -m unittest discover -s tests -v
-```
+Stage folders preserve their result CSVs and available analysis, selections, launch and
+preflight records. [The shared 3A/3B notes](stages/3A_3B_results.md) explain the original
+screening protocol. Metadata describes the runs as executed; historical decisions are not rewritten.
 
-Diagnostic artifacts remain locally under `runs/diagnostic_local/` and are excluded from Git.
-The compact machine-readable verification record is in `local_checks.json`.
+## Other records
 
-These local checks do not establish CUDA behavior. The subsequent DSMLP record supplies the actual
-CUDA/GPU test results and throughput measurement; the unchanged effective batch size is 32.
+- `baseline/`: baseline scores, loss checkpoints, training summary and metric diagnostics.
+- `checks/`: local tests, GPU tests and baseline preflight.
+- `followup/`: authorization, launch, preflight and user-requested stop. R1 trained to 10k
+  but generation stopped at 288/1,000; no new FID/IS was computed. R2-R4 were cancelled.
+- `history/`: the first-round closure record, retained as historical evidence.
+- `../docs/`: historical DSMLP run log, roadmap and local verification details.
+
+All published scores are single-seed validation estimates. Full raw run artifacts and
+checkpoints remain under `runs/` and the original persistent DSMLP workspace; they are not
+stored in Git. The dataset and run directories have been left unchanged during repository cleanup.

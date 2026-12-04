@@ -29,10 +29,10 @@ all 1,000. Seed 2027, sample batch 16, Inception preprocessing and full 1000-ste
 sampling are unchanged. All runs use the same Blackwell MIG GPU model; paired preflight
 is saved for all dropout settings. No test evaluation was performed.
 
-Raw results: [CSV](stage3f_results.csv). Selection: [JSON](stage3f_selection.json),
+Raw results: [CSV](results.csv). Selection: [JSON](selection.json),
 mirrored at `runs/stage3/best_after_3F.json`. Full configs, raw scores, sample manifests,
 native grids, losses, figures, runtime and post-run review are under `runs/stage3/3F/`.
 
 Next: **3G, T=250/500/1000**, using the retained full configuration. Reuse T=1000;
 train fresh T=250 then 500 at matched budgets with comparable cumulative-noise curves.
-See [method and evaluation controls](stage3g_method.md). Keep the test set untouched.
+See [method and evaluation controls](../3G/method.md). Keep the test set untouched.

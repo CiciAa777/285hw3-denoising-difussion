@@ -30,15 +30,15 @@ nominal score. This single-seed comparison does not establish equivalence or sig
 
 FID compares the same 518 original validation references with the first 518 generated images;
 IS uses all 1,000. Feature implementation/preprocessing, seed 2027, sample batch 16, and full
-1,000-step ancestral sampling are unchanged. Raw results: [stage3e_results.csv](stage3e_results.csv).
-Full selection: [stage3e_selection.json](stage3e_selection.json), mirrored under
+1,000-step ancestral sampling are unchanged. Raw results: [stage3e_results.csv](results.csv).
+Full selection: [stage3e_selection.json](selection.json), mirrored under
 `runs/stage3/best_after_3E.json`. Native grids and the completed review are under `runs/stage3/3E/`.
 
 Large-model training resumed from verified 6k on the same GPU node, preserving model,
 optimizer/EMA/scaler/RNG state and configuration. Cumulative training clocks exclude recovery
 downtime; checkpoint I/O became compact during recovery. Paired same-GPU preflight measurements
-are an additional cost comparison. See [recovery](stage3e_recovery.json) and
-[storage cleanup audit](stage3f_storage_cleanup.json).
+are an additional cost comparison. See [recovery](recovery.json) and
+[storage cleanup audit](../3F/storage_cleanup.json).
 
 Next: **3F dropout 0 / 0.1 / 0.2**, using this selected full configuration. Reuse dropout
 0.1 and train 0/0.2 from scratch with 2k stability pilots, 10k confirmation and 1,000-image

@@ -30,7 +30,7 @@ while explicitly acknowledging uncertainty in the observed 2.24% FID improvement
 
 Terminal alpha-bar is **4.03583e-5**, SNR **4.03599e-5** for every T. All schedule
 checks and 48 local/server tests passed; T=500 preflight also passed on the same allocation
-(0.0745 s/update, about 1.11 GiB peak allocation). See [method](stage3g_method.md).
+(0.0745 s/update, about 1.11 GiB peak allocation). See [method](method.md).
 Final EMA validation MSE: T=250 **0.026376**, T=500 **0.026384**, T=1000 **0.027425**;
 these diagnose noise prediction and do not determine the quality selection.
 
@@ -39,7 +39,7 @@ all 1,000, with seed 2027, sample batch 16, fixed feature weights and preprocess
 Sampling uses each model's full own-T chain. Timings exclude queue time; preflight
 records paired measurements and GPU identity. No test metrics were computed.
 
-Raw results: [CSV](stage3g_results.csv). Full selection: [JSON](stage3g_selection.json),
+Raw results: [CSV](results.csv). Full selection: [JSON](selection.json),
 mirrored under `runs/stage3/best_after_3G.json`. Runtime configs, curves, scores, manifests,
 grids, preflight and final review remain under `runs/stage3/3G/`.
 

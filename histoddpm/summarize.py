@@ -19,7 +19,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 VALIDATION = ROOT/"validation"
 FIGURES = VALIDATION/"figures"
-ASSETS = ROOT/"report_assets/experiment_summary"
+ASSETS = ROOT/"runs/analysis/experiment_summary"
 BLUE, ORANGE, GREY = "#167d9a", "#d77b24", "#a6adb7"
 STAGES = {
     "3A": ("Training progression", "updates", 10000),
@@ -50,7 +50,7 @@ def write_csv(path, rows):
 def collect():
     rows = []
     for stage, (_, factor, selected) in STAGES.items():
-        source = VALIDATION/f"stage3{stage[-1].lower()}_results.csv"
+        source = VALIDATION/"stages"/stage/"results.csv"
         for raw in csv.DictReader(source.open(encoding="utf-8")):
             value = raw[factor]
             if factor != "noise_schedule":
@@ -186,7 +186,7 @@ def markdown_summary(rows):
     baseline = next(r for r in rows if r["stage"] == "3G" and r["setting"] == 1000)
     selected = next(r for r in rows if r["stage"] == "3G" and r["setting"] == 500)
     lines = ["# DDPM histopathology: completed experiment overview", "",
-             "Experiments are closed after **3A-3G**. Batch-size tuning (3H), 20k extensions, repeat seeds and further training are not being run. This overview uses saved validation results only; final test scores remain pending.", "",
+             "Experiments are complete through **3A-3G**. The later follow-up was stopped during image generation; it produced no new FID/IS scores. No training is running. This overview uses completed validation results only; test images were not scored.", "",
              "**11 trained configurations, 13 distinct evaluated checkpoints, seven controlled comparisons.** The 19 comparison rows reuse control results; they are not 19 independent runs.", "",
              "## Main outcome", "",
              "The frozen model is **64px, base channels 64, dropout 0.1, LR 2e-4, effective batch 32, EMA 0.999, T=500, 10k updates**. Its cumulative-noise curve is rediscretized from the original linear T=1000 reference. It is not a 500-step truncation.", "",
@@ -245,20 +245,23 @@ def markdown_summary(rows):
               "For two NeurIPS pages, prioritize a compact setup/results table, the loss/progression figure, generated examples and the timestep tradeoff; keep full tuning tables in the review package. The 128px panel is resized for display; its native grid is included separately. Panels are predetermined, not cherry-picked.", "",
               "## Limitations and remaining homework step", "",
               "All reported scores are **validation**, based on one training seed. The 518-image FID reference has rank-deficient 2048-D covariance and can give noisy small differences. ImageNet features are domain-mismatched, patient/slide grouping is unavailable, and 64px generation limits cellular detail. No clinical-validity, novelty or general-optimality claim is supported. These FID values are not interchangeable with clean-FID/TTUR scores.", "",
-              "**No further experiments or training.** Final held-out baseline-versus-selected test evaluation remains pending as a separate reporting step, using seed 2028 after this frozen selection. No test images were used for metric-based selection. No report text is being typeset or compiled.", "",
+              "**No further experiments or training are scheduled.** No test images were used for metric-based selection. The user-edited final report is preserved as `hw3_ddpm_overleaf.zip` at the repository root.", "",
               "## Reproducibility and source files", "",
               "- [All 19 comparison rows](experiment_results.csv), [13 unique evaluations](unique_evaluations.csv), and [source hashes / asset manifest](experiment_summary_manifest.json).",
-              "- [Frozen full configuration and checkpoint identity](stage3g_selection.json); original baseline is `configs/baseline_64.json`.",
-              "- Source tables: "+", ".join(f"[{s}](stage3{s[-1].lower()}_results.csv)" for s in STAGES)+".",
+              "- [Efficiency configuration and checkpoint identity](stages/3G/selection.json); original baseline is `configs/baseline_64.json`.",
+              "- Source tables: "+", ".join(f"[{s}](stages/{s}/results.csv)" for s in STAGES)+".",
               "- Split SHA256: `63a6183501f9732d705f5320fbd5c259481c6b552641a767e410f8cc77eb4337`.",
               "- Inception weight SHA256: `0cc3c7bd75056d25e46cba549dc184522069b81e9787eff6df84f397bd52a5ef`.",
               "- Final-model training code: `aff1350`; DSMLP Python 3.11.9, torch 2.9.1+cu128, torchvision 0.24.1+cu128, Ignite 0.5.5, CUDA 12.8.",
               "- Raw run configs, checkpoints, sample manifests/PNGs, CSV losses and per-stage review remain under `runs/stage3/` and original persistent run paths. The baseline and selected checkpoint hashes are preserved in their selection records.",
               "- Regenerate tables/plots locally: `python -m histoddpm.summarize`. Summary metrics use tracked CSV inputs; sample/loss figures additionally require the saved run grids/logs. The command performs no training or metric computation.",
-              "- Evidence package: `report_assets/experiment_summary/` and `report_assets/experiment_summary.zip`; includes PNG/PDF plots, native example grids, baseline/selected loss CSVs, source/result tables and full configs.", ""]
+              "- Regenerated analysis exports stay under `runs/analysis/experiment_summary/` and its ZIP; no separate report-assets folder is needed.", ""]
     text = "\n".join(lines)
     (VALIDATION/"experiment_summary.md").write_text(text, encoding="utf-8")
-    (ASSETS/"README.md").write_text(text.replace("figures/", "").replace("stage3g_selection.json", "selected_model.json"), encoding="utf-8")
+    export_text = text.replace("figures/", "").replace("stages/3G/selection.json", "selected_model.json")
+    for stage in STAGES:
+        export_text = export_text.replace(f"stages/{stage}/results.csv", f"stage3{stage[-1].lower()}_results.csv")
+    (ASSETS/"README.md").write_text(export_text, encoding="utf-8")
 
 
 def main():
@@ -270,19 +273,19 @@ def main():
     missing = loss_and_samples()
     markdown_summary(rows)
     source_hashes = {str(p.relative_to(ROOT)).replace("\\", "/"): hashlib.sha256(p.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
-                     for p in sorted(VALIDATION.glob("stage3?_results.csv"))}
+                     for p in sorted((VALIDATION/"stages").glob("3*/results.csv"))}
     manifest = dict(trained_configurations=11, unique_evaluated_checkpoints=13,
                     comparison_rows_with_reused_controls=19, evaluated_images_per_checkpoint=1000,
                     source_csv_sha256=source_hashes, hash_text_normalization="UTF-8 with LF newlines",
                     removed_stage="3H: batch-size tuning; user ended experiments",
-                    selected_configuration="validation/stage3g_selection.json", test_metrics_computed=False,
+                    selected_configuration="validation/stages/3G/selection.json", test_metrics_computed=False,
                     missing_optional_assets=missing, regenerate="python -m histoddpm.summarize")
     (VALIDATION/"experiment_summary_manifest.json").write_text(json.dumps(manifest, indent=2)+"\n")
     for path in list(FIGURES.glob("*"))+[VALIDATION/"experiment_results.csv", VALIDATION/"unique_evaluations.csv", VALIDATION/"experiment_summary_manifest.json"]:
         shutil.copy2(path, ASSETS/path.name)
-    for path in VALIDATION.glob("stage3?_results.csv"):
-        shutil.copy2(path, ASSETS/path.name)
-    shutil.copy2(VALIDATION/"stage3g_selection.json", ASSETS/"selected_model.json")
+    for stage in STAGES:
+        shutil.copy2(VALIDATION/"stages"/stage/"results.csv", ASSETS/f"stage3{stage[-1].lower()}_results.csv")
+    shutil.copy2(VALIDATION/"stages/3G/selection.json", ASSETS/"selected_model.json")
     shutil.copy2(ROOT/"configs/baseline_64.json", ASSETS/"baseline_config.json")
     with zipfile.ZipFile(ASSETS.with_suffix(".zip"), "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(ASSETS.rglob("*")):

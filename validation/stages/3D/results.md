@@ -12,7 +12,7 @@ variance. The linear control was reused; cosine was trained from scratch after a
 
 The real reference, preprocessing/features, weights, counts (FID 518/518, IS 1,000), seed 2027,
 batch-16 sampling and complete 1,000-step ancestral chain match exactly. No test metrics were used.
-Raw results: [stage3d_results.csv](stage3d_results.csv).
+Raw results: [stage3d_results.csv](results.csv).
 
 - [x] Pass 32 server tests and cosine GPU preflight; preserve legacy linear behavior exactly.
 - [x] Complete the 2k stability preview and 10k cosine training, saving checkpoints/loss curves.
@@ -28,7 +28,7 @@ Do not attribute raw runtime differences solely to the schedule. The next capaci
 includes paired synthetic measurements of all widths on the same new GPU allocation.
 
 Full selection is saved in `runs/stage3/best_after_3D.json` and mirrored in
-[stage3d_selection.json](stage3d_selection.json). Raw worker status remains unmodified;
+[stage3d_selection.json](selection.json). Raw worker status remains unmodified;
 `runs/stage3/3D/post_run_review.json` completes its pending review. Original checkpoints, scores,
 losses, grids and runtime records remain intact.
 
