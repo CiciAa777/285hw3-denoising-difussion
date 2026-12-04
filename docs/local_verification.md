@@ -1,4 +1,4 @@
-> Historical record. Current usage is in [README](../README.md); the result index is [validation/README](../validation/README.md). Commands and plain-text paths below may reflect the earlier repository layout. The final edited report is preserved in the root Overleaf ZIP.
+> Historical record. Current usage is in [README](../README.md); the result index is [results/README](../results/README.md). Commands and plain-text paths below may reflect the earlier repository layout. The final edited report is preserved in the report Overleaf ZIP.
 
 # Local verification and remaining GPU check
 

@@ -28,7 +28,7 @@ Raw measurements and checkpoint identities: [stage3c_results.csv](results.csv).
   primary FID/cost evidence. MSE across resolutions is diagnostic, not a quality ranking.
 
 Full selection: `runs/stage3/best_after_3C.json`, mirrored in
-`validation/stage3c_selection.json`. `runs/stage3/3C/post_run_review.json` completes the
+`results/stage3c_selection.json`. `runs/stage3/3C/post_run_review.json` completes the
 visual review; the raw worker status remains unchanged. Native grids, checkpoints, scores,
 losses, runtime and comparison assets remain under `runs/stage3/3C/` on DSMLP.
 

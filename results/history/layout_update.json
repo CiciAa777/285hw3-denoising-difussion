@@ -1,0 +1,27 @@
+{
+  "layout": {
+    "implementation": "src/histoddpm/",
+    "commands": "scripts/",
+    "saved_results": "results/",
+    "final_report": "report/"
+  },
+  "protected_files_checked": 5627,
+  "unchanged_binary_and_metadata_hashes_checked": 58,
+  "report_files_unchanged": true,
+  "report_sha256": {
+    "report/hw3_ddpm_overleaf.pdf": "e06bf1908046310de30a0c02a7b26646114b99315c4d453b6d8d2f1ae126c9e0",
+    "report/hw3_ddpm_overleaf.zip": "eaf3aa1827417d8332700dc275cab78d7f8d94b4a2cd0d17cad5f66759cc254f"
+  },
+  "run_and_dataset_files_unchanged": true,
+  "numeric_results_unchanged": true,
+  "comparison_rows": 19,
+  "unique_evaluations": 13,
+  "tests_passed": 53,
+  "script_help_checks": 12,
+  "experiment_help_checks": 7,
+  "summary_help_is_read_only": true,
+  "package_wheel_built": true,
+  "summary_export_verified": true,
+  "documentation_links_verified": true,
+  "training_launched": false
+}

@@ -1,4 +1,4 @@
-> Historical record. Current usage is in [README](../README.md); the result index is [validation/README](../validation/README.md). Commands and plain-text paths below may reflect the earlier repository layout. The final edited report is preserved in the root Overleaf ZIP.
+> Historical record. Current usage is in [README](../README.md); the result index is [results/README](../results/README.md). Commands and plain-text paths below may reflect the earlier repository layout. The final edited report is preserved in the report Overleaf ZIP.
 
 # DSMLP baseline run
 
@@ -27,9 +27,9 @@ the test split and optional training experiments remain unused.
 | Split Inception Score | 3.13755 +/- 0.13153, ten groups of 100; spread is over sample groups, not training seeds |
 | Full image generation | 1,000 EMA images, seed 2027, batch 16, all 1,000 DDPM steps; 1284.84 seconds |
 
-Machine-readable results: [primary scores](../validation/baseline/scores.json),
-[training summary](../validation/baseline/training_summary.json), and
-[checkpoint loss table](../validation/baseline/checkpoint_losses.csv). No numerical warnings were reported.
+Machine-readable results: [primary scores](../results/baseline/scores.json),
+[training summary](../results/baseline/training_summary.json), and
+[checkpoint loss table](../results/baseline/checkpoint_losses.csv). No numerical warnings were reported.
 
 Validation MSE decreased from 0.04565 at 2k to 0.02824 at 5k and 0.02742 at 10k. The 5k-to-10k
 improvement is 2.9%. Fixed-seed 10k samples show substantially clearer tissue/nuclear structures
@@ -37,15 +37,15 @@ than the noisy 2k preview, but remain blurry in places; loss alone is not a perc
 
 Supplemental diagnostics, each using 518 images per side and no test data:
 
-- [Real-real reference](../validation/baseline/real_real_reference.json): FID 55.54 between the first 518 training
+- [Real-real reference](../results/baseline/real_real_reference.json): FID 55.54 between the first 518 training
   originals and all validation originals. This is context for finite-sample/data variation, not a minimum.
-- [Resolution diagnostic](../validation/baseline/resolution_diagnostic.json): FID 97.66 when the real reference is
+- [Resolution diagnostic](../results/baseline/resolution_diagnostic.json): FID 97.66 when the real reference is
   also resized to 64 before Inception; resizing the same real validation images from 256 to 64 alone
   produces a native-versus-resized FID of 80.18. These are distinct protocols, are not additive, and
   do not replace the primary native-reference score for future resolution comparisons.
 
 The matched 2k/5k/10k checkpoint analysis and bounded learning-rate screening are now complete;
-see [Stage 3A/3B results](../validation/stages/3A_3B_results.md). The next required comparison is 64 versus 128 pixels
+see [Stage 3A/3B results](../results/stages/3A_3B_results.md). The next required comparison is 64 versus 128 pixels
 at learning rate 2e-4 and 10k updates. Do not infer convergence or image novelty from MSE alone.
 Native BLAS/LAPACK threads should be bounded along with PyTorch threads; the evaluation command
 was rerun with four native threads after detecting oversubscription. The generated images and
@@ -53,8 +53,8 @@ metric definition were unchanged.
 
 The synthetic benchmark estimates about 13 minutes of compute for 10k updates; actual duration
 also includes data loading, validation, checkpointing, and the pilot preview. Exact measurements
-are in [dsmlp_preflight.json](../validation/checks/gpu_preflight.json); the server test transcript is in
-[dsmlp_tests.log](../validation/checks/gpu_tests.log). The preflight/checks did not require replacing the container's torch.
+are in [dsmlp_preflight.json](../results/checks/gpu_preflight.json); the server test transcript is in
+[dsmlp_tests.log](../results/checks/gpu_tests.log). The preflight/checks did not require replacing the container's torch.
 
 The detached job first trains to 2k updates, saves a 16-image pilot preview, then resumes the same
 run to 10k updates. `set -e` stops the sequence if a command fails. After training it exports loss
@@ -101,10 +101,10 @@ The 2k FID/IS results are 310.05/1.2197 for the 2e-4 control, 331.16/1.1656 for 
 and 295.77/1.2472 for 4e-4. Neither alternative met the 5% FID promotion gate; no 10k
 alternative was trained. Saved grids and losses have subsequently been reviewed. Retain
 the original 2e-4, 10k model (FID 147.13, IS 3.2466); 3C has not been launched.
-Full measurements and interpretation are in [stage3_results.md](../validation/stages/3A_3B_results.md).
+Full measurements and interpretation are in [stage3_results.md](../results/stages/3A_3B_results.md).
 
-- [Study configuration](../validation/stages/3A_3B_config.json): fixed controls, sample counts, and promotion rule.
-- [Study environment](../validation/stages/3A_3B_environment.json): actual GPU and package versions at launch.
+- [Study configuration](../results/stages/3A_3B_config.json): fixed controls, sample counts, and promotion rule.
+- [Study environment](../results/stages/3A_3B_environment.json): actual GPU and package versions at launch.
 - `runs/stage3/status.json`: current phase or failure reason.
 - `runs/stage3_console.log`: full worker log.
 - `runs/stage3/progression/`: 2k/5k/10k tables, metric curves, and aligned grids.
@@ -141,14 +141,14 @@ synthetic measurements, not final runtime. Training was verified past update 100
 The worker trains to 2k, saves a 16-image stability preview, resumes to 10k, generates
 1,000 images, computes fixed-protocol validation FID/IS, and exports a comparison table,
 loss curves, and native-resolution grids. It exits after completion/failure. It does not
-evaluate the test set or launch 3D. See [launch metadata](../validation/stages/3C/launch.json) and
-[preflight measurements](../validation/stages/3C/preflight.json).
+evaluate the test set or launch 3D. See [launch metadata](../results/stages/3C/launch.json) and
+[preflight measurements](../results/stages/3C/preflight.json).
 
 **Completed at 21:46 PST:** both 10k models evaluated; native grids and losses reviewed.
 64px FID/IS = **147.13 / 3.2466**; 128px = **159.72 / 3.3326**. Retain **64px** for
 lower FID and about 3.4 times lower training/sampling cost. Full measurements and selection:
-[3C results](../validation/stages/3C/results.md), [raw comparison](../validation/stages/3C/results.csv), and
-[selected configuration](../validation/stages/3C/selection.json). The runtime copy is
+[3C results](../results/stages/3C/results.md), [raw comparison](../results/stages/3C/results.csv), and
+[selected configuration](../results/stages/3C/selection.json). The runtime copy is
 `runs/stage3/best_after_3C.json`, used directly by the 3D worker.
 
 Inside the container, the project is `/home/xix015/285hw3-denoising-difussion`.
@@ -170,8 +170,8 @@ tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-di
 Launched December 2, 2026, around **22:24 PST** as **`xix015-hw3-stage3d`**, code
 `59d9607`, node `its-dsmlp-n30.ucsd.edu`, RTX A5000 medium GPU. All **32 server tests
 passed** and preflight passed: **0.0645 s/update**, **1.11 GiB** peak CUDA allocation.
-Training was verified at update 203 at 22:25 PST. See [launch metadata](../validation/stages/3D/launch.json)
-and [preflight measurements](../validation/stages/3D/preflight.json). The completed 3C pod record was
+Training was verified at update 203 at 22:25 PST. See [launch metadata](../results/stages/3D/launch.json)
+and [preflight measurements](../results/stages/3D/preflight.json). The completed 3C pod record was
 removed to satisfy DSMLP admission quota; all persistent results remain intact.
 
 The active batch worker is `python -m histoddpm.schedule_study`. It reads the
@@ -194,8 +194,8 @@ solely a schedule effect. Hyperparameters, image exposure and metric protocol ar
 
 **Completed December 2 at 22:50 PST:** cosine FID/IS **184.02 / 3.2198**, versus linear
 **147.13 / 3.2466**. Native grids reviewed; retain linear at 64px. Full record:
-[results](../validation/stages/3D/results.md), [raw metrics](../validation/stages/3D/results.csv),
-[selected configuration](../validation/stages/3D/selection.json). Runtime selection is
+[results](../results/stages/3D/results.md), [raw metrics](../results/stages/3D/results.csv),
+[selected configuration](../results/stages/3D/selection.json). Runtime selection is
 `runs/stage3/best_after_3D.json`, the required input to 3E.
 
 ```bash
@@ -212,8 +212,8 @@ server tests passed**. Current/small preflight passed at microbatch 16 / accumul
 current **13,045,443 parameters**, **0.0753 s/update**; small **3,510,371 parameters**,
 **0.0652 s/update**, **0.51 GiB** peak CUDA allocation. Small training was verified at
 update 100 at 22:59 PST. Large preflight/training follow automatically after small evaluation.
-See [launch metadata](../validation/stages/3E/launch.json), [current preflight](../validation/stages/3E/preflight_current.json),
-and [small preflight](../validation/stages/3E/preflight_small.json). The completed 3D pod record was removed
+See [launch metadata](../results/stages/3E/launch.json), [current preflight](../results/stages/3E/preflight_current.json),
+and [small preflight](../results/stages/3E/preflight_small.json). The completed 3D pod record was removed
 for admission quota; all persistent results/checkpoints remain intact.
 
 The active worker is `python -m histoddpm.capacity_study`. It uses the selected
@@ -239,7 +239,7 @@ Old console/tests logs are preserved with `_before_recovery_20261203` in their n
 The storage fix passes **38 local tests**: fsync before atomic checkpoint/JSON publication,
 latest aliasing, and opt-in retention of 2k/5k/10k plus the current resume checkpoint.
 Scientific configuration, optimizer/EMA/scaler/RNG state and the 10k budget remain unchanged.
-See [recovery metadata](../validation/stages/3E/recovery.json). The loss log ended at 5999 while the verified
+See [recovery metadata](../results/stages/3E/recovery.json). The loss log ended at 5999 while the verified
 checkpoint records 6000; retain that missing row rather than inventing its loss.
 The authorized next steps are **complete 3E selection -> check storage/remove unneeded
 intermediates -> 3F dropout tuning**. Compare 0/0.1/0.2 at the selected capacity, preserving
@@ -269,14 +269,14 @@ tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-di
 144.36**, aggregate IS **2.9146 / 3.2466 / 3.3341**. Native grids reviewed. Large is the
 nominal FID winner, but the 1.88% gain, similar grids and 2.35x/1.94x training/sampling cost
 favor retaining the current 64-channel model under the predeclared close-result rule.
-See [full results](../validation/stages/3E/results.md), [raw metrics](../validation/stages/3E/results.csv), and
-[selected configuration](../validation/stages/3E/selection.json), mirrored in `runs/stage3/best_after_3E.json`.
+See [full results](../results/stages/3E/results.md), [raw metrics](../results/stages/3E/results.csv), and
+[selected configuration](../results/stages/3E/selection.json), mirrored in `runs/stage3/best_after_3E.json`.
 
 Before 3F, the authorized cleanup removed **30 non-milestone checkpoints**, freeing **4.85 GiB**.
 The run tree now occupies about **5.8 GiB**. Required 2k/5k/10k and latest files, original
 baseline, data, all metrics/curves/grids/manifests and recovery backups remain. Final baseline
 and large checkpoint hashes were checked before/after and are unchanged. Audit:
-[stage3f_storage_cleanup.json](../validation/stages/3F/storage_cleanup.json).
+[stage3f_storage_cleanup.json](../results/stages/3F/storage_cleanup.json).
 
 ## Stage 3F: dropout tuning - running
 
@@ -285,7 +285,7 @@ Launched December 3, 2026, around **12:42 PST** as **`xix015-hw3-stage3f`**, cod
 server tests passed**, workspace write/sync probe passed, and dropout-0 preflight passed
 at **0.0716 s/update**, **1.08 GiB** peak CUDA allocation, microbatch 16 / accumulation 2.
 Training was verified at update 145 at 12:43 PST. Dropout 0.2 runs after dropout-0 evaluation.
-See [launch metadata](../validation/stages/3F/launch.json) and [preflight](../validation/stages/3F/preflight_dropout0.json).
+See [launch metadata](../results/stages/3F/launch.json) and [preflight](../results/stages/3F/preflight_dropout0.json).
 The completed 3E pod record was removed for admission quota; persistent results remain intact.
 
 The active worker is `python -m histoddpm.dropout_study`. It reads the completed 3E
@@ -310,7 +310,7 @@ tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-di
 ```
 
 
-**3F completed at 13:54 PST on December 3.** Dropout 0/0.1/0.2 FID is **142.58 / 147.13 / 146.11**, IS **3.3184 / 3.2466 / 3.3093**. All native grids reviewed. Retain 0.1 under the predeclared small-difference rule; explicitly record 0 as nominal winner (3.09% FID gain). See [full results](../validation/stages/3F/results.md), [CSV](../validation/stages/3F/results.csv), and [selection](../validation/stages/3F/selection.json). Both alternatives completed 10k training and 1,000-image validation evaluation; no failed trials or test metrics. Next: 3G with the complete selected configuration.
+**3F completed at 13:54 PST on December 3.** Dropout 0/0.1/0.2 FID is **142.58 / 147.13 / 146.11**, IS **3.3184 / 3.2466 / 3.3093**. All native grids reviewed. Retain 0.1 under the predeclared small-difference rule; explicitly record 0 as nominal winner (3.09% FID gain). See [full results](../results/stages/3F/results.md), [CSV](../results/stages/3F/results.csv), and [selection](../results/stages/3F/selection.json). Both alternatives completed 10k training and 1,000-image validation evaluation; no failed trials or test metrics. Next: 3G with the complete selected configuration.
 
 
 ## Stage 3G: diffusion timesteps - running
@@ -320,8 +320,8 @@ Launched December 3, 2026, around **13:57 PST** as `xix015-hw3-stage3g`, code
 All **48 server tests** passed; the 8 MiB write/fsync probe and control/T=250 preflight
 passed. T=250 training was verified at **99 updates, 13:58:18 PST**. Preflight measured
 **0.0736 s/update**, **1.11 GiB** peak CUDA allocation, microbatch 16 / accumulation 2.
-See [launch](../validation/stages/3G/launch.json), [preflight](../validation/stages/3G/preflight_t250.json), and
-[schedule checks](../validation/stages/3G/schedule_checks.json). The completed 3F pod record was removed
+See [launch](../results/stages/3G/launch.json), [preflight](../results/stages/3G/preflight_t250.json), and
+[schedule checks](../results/stages/3G/schedule_checks.json). The completed 3F pod record was removed
 for admission quota; persistent results/checkpoints remain intact. No further files were deleted.
 
 The worker is `python -m histoddpm.timesteps_study`, reading completed
@@ -329,7 +329,7 @@ The worker is `python -m histoddpm.timesteps_study`, reading completed
 sequentially: 2k stability preview, 10k confirmation and 1,000-image validation evaluation.
 Other settings stay **64px, linear, base 64, dropout 0.1, LR 2e-4, batch 32, EMA 0.999**.
 All schedules have terminal alpha-bar **4.03583e-5** and SNR **4.03599e-5**, matching
-reference noise levels and preserving exact legacy T=1000 buffers. See [method](../validation/stages/3G/method.md).
+reference noise levels and preserving exact legacy T=1000 buffers. See [method](../results/stages/3G/method.md).
 All outputs are under `runs/stage3/3G/`, using compact milestone/resume checkpoints.
 The worker stops for visual review before 3H; no test evaluation is launched.
 
@@ -340,10 +340,10 @@ tail -n 3 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-di
 ```
 
 
-**3G completed at 14:43 PST on December 3.** T=250/500/1000 FID is **152.60 / 143.84 / 147.13**, IS **3.5391 / 3.2499 / 3.2466**, sampling **304.5 / 606.9 / 1284.8 s per 1,000 images**. Both fresh candidates completed 10k updates and 1,000-image evaluation with no failures. Native grids and protocol identities reviewed; select **T=500** for the lowest observed FID, comparable detail and 2.12x faster sampling. Small FID differences remain uncertain. See [results](../validation/stages/3G/results.md), [CSV](../validation/stages/3G/results.csv), and [full selection](../validation/stages/3G/selection.json). The pod exited successfully and released its GPU; no 3H job or test evaluation was launched during this status check.
+**3G completed at 14:43 PST on December 3.** T=250/500/1000 FID is **152.60 / 143.84 / 147.13**, IS **3.5391 / 3.2499 / 3.2466**, sampling **304.5 / 606.9 / 1284.8 s per 1,000 images**. Both fresh candidates completed 10k updates and 1,000-image evaluation with no failures. Native grids and protocol identities reviewed; select **T=500** for the lowest observed FID, comparable detail and 2.12x faster sampling. Small FID differences remain uncertain. See [results](../results/stages/3G/results.md), [CSV](../results/stages/3G/results.csv), and [full selection](../results/stages/3G/selection.json). The pod exited successfully and released its GPU; no 3H job or test evaluation was launched during this status check.
 
 
-**Experiments closed after 3G at the user's request.** Batch-size tuning (3H), 20k extensions and further training are removed from scope. The existing T=500 10k checkpoint is frozen. No training is running or queued by the completed study worker. See [closure](../validation/history/first_round_closure.json), [consolidated results](../validation/experiment_summary.md), and [all comparison rows](../validation/experiment_results.csv). Final test metrics remain pending; the current summary uses saved validation scores only. Tables/plots regenerate with `python -m histoddpm.summarize`, which does not train or recompute metrics.
+**Experiments closed after 3G at the user's request.** Batch-size tuning (3H), 20k extensions and further training are removed from scope. The existing T=500 10k checkpoint is frozen. No training is running or queued by the completed study worker. See [closure](../results/history/first_round_closure.json), [consolidated results](../results/experiment_summary.md), and [all comparison rows](../results/experiment_results.csv). Final test metrics remain pending; the current summary uses saved validation scores only. Tables/plots regenerate with `python scripts/summarize_results.py`, which does not train or recompute metrics.
 
 
 ## Threshold-free follow-up - running
@@ -356,8 +356,8 @@ peak CUDA allocation, microbatch 16 / accumulation 2. R1 training was verified a
 **2,106 updates, 21:04:06 PST**, after restoring the exact original LR4e-4 2k state.
 Original 2k checkpoint SHA remains `04929c19dd436835cc2e1f9368c65998f142b56115bac1eb9b752c7224850c2f`;
 pre-extension config/environment/summary/losses are saved at `followup/R1/resume_source/`.
-See [launch](../validation/followup/launch.json), [preflight](../validation/followup/preflight_r1.json), and
-[authorization](../validation/followup/authorization.json). The completed 3G pod record was removed
+See [launch](../results/followup/launch.json), [preflight](../results/followup/preflight_r1.json), and
+[authorization](../results/followup/authorization.json). The completed 3G pod record was removed
 for admission quota; earlier persistent results and milestones remain intact.
 
 Worker: `python -m histoddpm.followup_study`. Ordered comparisons at 10k total updates:
@@ -375,4 +375,4 @@ tail -n 2 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-di
 ```
 
 
-**Follow-up stopped at the user's request, December 3 at 21:21 PST.** The running `xix015-hw3-followup` pod was deleted and its remaining R2-R4 stages cancelled. LR4e-4 training reached 10k, but sampling stopped at 288/1,000; no 10k FID/IS exists. Completed original results and all scientific evidence are preserved. No homework GPU pod remains. The two-page report draft uses only the original 13 completed validation evaluations; full editable source/figures are under `report/`, with PDF and standalone Overleaf ZIP under `output/pdf/`. See [stop record](../validation/followup/stop.json) and [final edited report](../hw3_ddpm_overleaf.zip).
+**Follow-up stopped at the user's request, December 3 at 21:21 PST.** The running `xix015-hw3-followup` pod was deleted and its remaining R2-R4 stages cancelled. LR4e-4 training reached 10k, but sampling stopped at 288/1,000; no 10k FID/IS exists. Completed original results and all scientific evidence are preserved. No homework GPU pod remains. The two-page report draft uses only the original 13 completed validation evaluations; full editable source/figures are under `report/`, with PDF and standalone Overleaf ZIP under `output/pdf/`. See [stop record](../results/followup/stop.json) and [final edited report](../report/hw3_ddpm_overleaf.zip).

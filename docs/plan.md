@@ -1,4 +1,4 @@
-> Historical record. Current usage is in [README](../README.md); the result index is [validation/README](../validation/README.md). Commands and plain-text paths below may reflect the earlier repository layout. The final edited report is preserved in the root Overleaf ZIP.
+> Historical record. Current usage is in [README](../README.md); the result index is [results/README](../results/README.md). Commands and plain-text paths below may reflect the earlier repository layout. The final edited report is preserved in the report Overleaf ZIP.
 
 # DDPM histopathology: experiment roadmap
 
@@ -93,7 +93,7 @@ Starting at 64 pixels and 10k updates is a smaller first experiment than the pre
 - [x] A 16-image diagnostic with fixed image/noise/timestep draws runs for 200 updates; the final 50-update mean loss is below the initial 50-update mean (0.49236 to 0.00544; tiny 16-pixel diagnostic configuration).
 - [x] That run saves and reloads a checkpoint and generates a four-image grid with all 1,000 reverse steps. Realistic-looking tissue is not required from this diagnostic.
 - [x] The 64-pixel baseline configuration is saved in `configs/baseline_64.json`.
-- [x] Run `python -m histoddpm.preflight` on DSMLP: the original microbatch 16 / accumulation 2 fits. Measured approximately 0.076 seconds per optimizer update and 1.19 GB peak CUDA allocation; the full four-image sampler took 7.86 seconds. See `validation/dsmlp_preflight.json` for the exact environment and measurements.
+- [x] Run `python -m histoddpm.preflight` on DSMLP: the original microbatch 16 / accumulation 2 fits. Measured approximately 0.076 seconds per optimizer update and 1.19 GB peak CUDA allocation; the full four-image sampler took 7.86 seconds. See `results/dsmlp_preflight.json` for the exact environment and measurements.
 
 ## Stage 2 - Baseline training and evaluation
 
@@ -155,7 +155,7 @@ Every comparison below is complete. Only the named factor changed from the incom
 ### 3C - complete: 128-pixel confirmation against the saved 64-pixel control
 
 - [x] Validate/reuse the completed 64-pixel 10k checkpoint and evaluation; save its configuration, identity, and curves under `runs/stage3/3C/resolution_64/`.
-- [x] Pass 28 server tests and the 128-pixel memory/throughput check: microbatch 16 / accumulation 2, **0.277 s/update** synthetic timing, **3.56 GiB** peak allocation. See `validation/stage3c_preflight.json`; compute-only 10k estimate is about 46 minutes, excluding validation, saving, and generation.
+- [x] Pass 28 server tests and the 128-pixel memory/throughput check: microbatch 16 / accumulation 2, **0.277 s/update** synthetic timing, **3.56 GiB** peak allocation. See `results/stage3c_preflight.json`; compute-only 10k estimate is about 46 minutes, excluding validation, saving, and generation.
 - [x] Finish 128-pixel training from scratch to **10k updates**, with only resolution changed; training took **2957.2 s**.
 - [x] Complete the **2k stability pilot** and retain 5k/10k checkpoints.
 - [x] Generate/evaluate **1,000 images** at 10k: **FID 159.72, IS 3.3326**, sampling **4403.7 s**. Both resolutions received **320,000 image presentations**.
@@ -165,7 +165,7 @@ Every comparison below is complete. Only the named factor changed from the incom
 
 - [x] Carry forward the full validated 3C configuration: **64px, LR 2e-4, base channels 64, dropout 0.1, EMA 0.999, batch 32, T=1000, 10k updates**. Preserve/reuse its linear checkpoint and validation scores.
 - [x] Implement/test cosine (`s=0.008`, beta cap 0.999) and exact legacy-linear compatibility. Keep epsilon-MSE, posterior variance and network unchanged.
-- [x] Pass **32 server tests** and cosine preflight on RTX A5000, node `its-dsmlp-n30.ucsd.edu`: **0.0645 s/update**, **1.11 GiB** peak CUDA allocation. See `validation/stage3d_preflight.json`.
+- [x] Pass **32 server tests** and cosine preflight on RTX A5000, node `its-dsmlp-n30.ucsd.edu`: **0.0645 s/update**, **1.11 GiB** peak CUDA allocation. See `results/stage3d_preflight.json`.
 - [x] Complete the fresh cosine model's 2k stability pilot and **10k** training: **753.1 s**; final EMA validation MSE **0.052183**, diagnostic only across schedules.
 - [x] Generate/evaluate **1,000 images**: FID **184.02**, IS **3.2198**, sampling **754.6 s**. Schedule/SNR plots, losses, metrics, runtime and native grids are saved under `runs/stage3/3D/`.
 - [x] Review FID/IS and native grids; retain **linear** and save `best_after_3D.json`. Cosine FID is **25.07% worse** at this budget. No test evaluation was performed.
@@ -187,11 +187,11 @@ Runtime caveat: 3D uses RTX A5000, whereas the reused linear model used Blackwel
 ### 3F - complete after 3E and storage cleanup
 
 - [x] Review 3E and carry forward selected **64px, linear, base 64, LR 2e-4, EMA 0.999, T=1000, batch 32, 10k** configuration. Preserve original baseline and large model as references.
-- [x] Complete authorized storage cleanup: remove **30** unneeded intermediate files, free **4.85 GiB**, and verify protected final hashes. Preserve 2k/5k/10k, latest/resume, dataset, configs, scores, curves and grids/manifests. Audit: `validation/stage3f_storage_cleanup.json`.
+- [x] Complete authorized storage cleanup: remove **30** unneeded intermediate files, free **4.85 GiB**, and verify protected final hashes. Preserve 2k/5k/10k, latest/resume, dataset, configs, scores, curves and grids/manifests. Audit: `results/stage3f_storage_cleanup.json`.
 - [x] Implement dropout-only orchestration and plotting/metric labels; **42 local tests passed**, including selected-capacity preservation and matched-budget control reuse.
 - [x] Launch `xix015-hw3-stage3f` on the original Blackwell MIG node; **42 server tests** and workspace sync/preflight passed. Dropout-0 preflight: **0.0716 s/update**, **1.08 GiB** peak CUDA allocation; microbatch 16 / accumulation 2.
 - [x] Reuse dropout **0.1** and finish fresh **0 / 0.2** pilots and **10k** confirmations with compact checkpoints. All receive **320,000 presentations**; optional cosine-only 0.3 is unused.
-- [x] Evaluate 1,000 images per alternative, verify the unchanged protocol and review native grids/cost. FID **142.58 / 147.13 / 146.11**, IS **3.3184 / 3.2466 / 3.3093**. Retain 0.1 under the small-difference rule; record 0's 3.09% nominal gain. Save `best_after_3F.json`, results and review; see `validation/stage3f_results.md`.
+- [x] Evaluate 1,000 images per alternative, verify the unchanged protocol and review native grids/cost. FID **142.58 / 147.13 / 146.11**, IS **3.3184 / 3.2466 / 3.3093**. Retain 0.1 under the small-difference rule; record 0's 3.09% nominal gain. Save `best_after_3F.json`, results and review; see `results/stage3f_results.md`.
 
 ### Diffusion-length controls - completed
 
@@ -209,7 +209,7 @@ This preserves the T=1000 reference and matches terminal SNR across T. Check pos
 - [x] Complete T=500 preflight on the same allocation: **0.0745 s/update**, **1.11 GiB** peak allocation; all measurements saved.
 - [x] Train fresh **T=250 then T=500**, each with a 2k stability preview and matched **10k / 320,000-presentation** confirmation. Reuse the completed T=1000 model; retain 2k/5k/10k plus current checkpoints.
 - [x] Evaluate 1,000 images per model; save schedules/SNR, configs, losses, native grids, FID/IS and runtime under `runs/stage3/3G/`.
-- [x] Review native grids, quality and cost; select **T=500**, record `best_after_3G.json` and update the ledger. FID gain is small/uncertain, but comparable image quality plus **2.12x faster sampling** supports selection. Test data remain unused; see `validation/stage3g_results.md`.
+- [x] Review native grids, quality and cost; select **T=500**, record `best_after_3G.json` and update the ledger. FID gain is small/uncertain, but comparable image quality plus **2.12x faster sampling** supports selection. Test data remain unused; see `results/stage3g_results.md`.
 
 **Removed scope:** batch-size tuning (former 3H) will not be implemented or run. Effective batch remains **32**. This is an explicit omission, not a completed experiment.
 
@@ -234,13 +234,13 @@ This preserves the T=1000 reference and matches terminal SNR across T. Check pos
 **Stage 3 acceptance:**
 
 - [x] 3A/3B computation finishes successfully; screening results and the no-promotion decision are saved.
-- [x] Complete qualitative review and document 3A/3B results, measured costs, retained configuration, and limitations in `validation/stage3_results.md` and `runs/stage3/post_run_review.json`.
+- [x] Complete qualitative review and document 3A/3B results, measured costs, retained configuration, and limitations in `results/stage3_results.md` and `runs/stage3/post_run_review.json`.
 - [x] Complete/analyze 3C, review native grids, record its full validated configuration, and use it as the 3D control.
 - [x] All executed stages 3A-3G have matched-budget evidence and recorded selections; batch-size tuning and optional extensions are explicitly not run.
 - [x] Preserve the first-round **T=500 / 10k-update** selection as a reference; final selection awaits the new follow-up.
 - [x] Compare its validation metrics, native samples and compute with the original **T=1000 / 10k** baseline at equal exposure. Selected FID **143.84** vs **147.13**; IS **3.2499** vs **3.2466**; sampling **606.9** vs **1284.8 s/1,000**.
 - [x] Preserve traceable results/ledger under `runs/stage3/`; test data remain unused for metrics.
-- [x] Prepare the consolidated results table and overview plots for review: `validation/experiment_summary.md`, `validation/experiment_results.csv`, `validation/figures/` and `report_assets/experiment_summary/`.
+- [x] Prepare the consolidated results table and overview plots for review: `results/experiment_summary.md`, `results/experiment_results.csv`, `results/figures/` and `report_assets/experiment_summary/`.
 
 
 ## Follow-up - stopped by user
@@ -256,7 +256,7 @@ The threshold-free follow-up was launched, then stopped at the user's request be
 
 - [x] Remove the active GPU pod and stop its serial worker; no queued comparisons remain.
 - [x] Preserve original checkpoints, completed samples/metrics and pre-extension 2k evidence.
-- [x] Record cancellation in `validation/followup_stop.json` and runtime status.
+- [x] Record cancellation in `results/followup_stop.json` and runtime status.
 - [x] Exclude uncomputed scores and untested combined configurations from the report.
 
 No additional training, generation or metric evaluation is planned. The report can use the already generated 1,000-image sets from the baseline, dropout-0 model and T=500 model.
@@ -273,11 +273,11 @@ The user explicitly requested a report draft, superseding the earlier assets-onl
 - [x] Deliver `output/pdf/hw3_ddpm_histopathology.pdf` and `output/pdf/hw3_ddpm_overleaf.zip`; full editable source remains in `report/`.
 - [ ] User reviews/edits the draft and submits the PDF to Gradescope.
 
-Verification and data provenance are recorded in `validation/report_checks.json`. No report upload or submission has been performed.
+Verification and data provenance are recorded in `results/report_checks.json`. No report upload or submission has been performed.
 
 ## Appendix - Minimal DSMLP setup
 
 - Target: `ECE285_FA26_002 - Qi Cao [FA26]`, container `ghcr.io/ucsd-ets/scipy-ml-notebook:2025.1-stable`, **8 CPUs, 16 GB system RAM, one GPU [medium]**. Verified GPU: RTX PRO 6000 Blackwell Max-Q MIG 1g.24gb; microbatch 16 / accumulation 2 fits.
 - Local Python/PyTorch are available with CPU-only torch; use local checks where practical. Reuse the DSMLP container's compatible CUDA/PyTorch stack and record resolved versions rather than replacing it blindly.
 - Required tools: PyTorch, torchvision, PyTorch-Ignite, NumPy, Pillow, SciPy, Matplotlib, and tqdm. Start with two data-loader workers; choose persistent storage for images, checkpoints, and results.
-- The existing Histopathology data and checkpoints are on the persistent ECE285 workspace; no new download is needed for experiments. See `README.md` for commands and `validation/DSMLP.md` for completed baseline results. Use validation data for Stage 3 and reserve test data for Stage 4.
+- The existing Histopathology data and checkpoints are on the persistent ECE285 workspace; no new download is needed for experiments. See `README.md` for commands and `results/DSMLP.md` for completed baseline results. Use validation data for Stage 3 and reserve test data for Stage 4.

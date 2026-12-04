@@ -1,7 +1,7 @@
 # Historical project records
 
 Use the [main README](../README.md) for the current workflow and
-[validation index](../validation/README.md) for completed results.
+[validation index](../results/README.md) for completed results.
 
 - [Experiment roadmap](plan.md): original implementation and tuning stages, decisions and later cancellations.
 - [DSMLP history](dsmlp_history.md): launches, monitoring, GPU measurements and storage recovery.

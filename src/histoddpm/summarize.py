@@ -1,6 +1,7 @@
 """Summarize completed experiments from saved results; never trains or evaluates models."""
 from __future__ import annotations
 
+import argparse
 import csv
 import hashlib
 import json
@@ -16,9 +17,9 @@ from matplotlib.patches import Patch
 from PIL import Image
 
 
-ROOT = Path(__file__).resolve().parents[1]
-VALIDATION = ROOT/"validation"
-FIGURES = VALIDATION/"figures"
+ROOT = Path(__file__).resolve().parents[2]
+RESULTS = ROOT/"results"
+FIGURES = RESULTS/"figures"
 ASSETS = ROOT/"runs/analysis/experiment_summary"
 BLUE, ORANGE, GREY = "#167d9a", "#d77b24", "#a6adb7"
 STAGES = {
@@ -50,7 +51,7 @@ def write_csv(path, rows):
 def collect():
     rows = []
     for stage, (_, factor, selected) in STAGES.items():
-        source = VALIDATION/"stages"/stage/"results.csv"
+        source = RESULTS/"stages"/stage/"results.csv"
         for raw in csv.DictReader(source.open(encoding="utf-8")):
             value = raw[factor]
             if factor != "noise_schedule":
@@ -245,7 +246,7 @@ def markdown_summary(rows):
               "For two NeurIPS pages, prioritize a compact setup/results table, the loss/progression figure, generated examples and the timestep tradeoff; keep full tuning tables in the review package. The 128px panel is resized for display; its native grid is included separately. Panels are predetermined, not cherry-picked.", "",
               "## Limitations and remaining homework step", "",
               "All reported scores are **validation**, based on one training seed. The 518-image FID reference has rank-deficient 2048-D covariance and can give noisy small differences. ImageNet features are domain-mismatched, patient/slide grouping is unavailable, and 64px generation limits cellular detail. No clinical-validity, novelty or general-optimality claim is supported. These FID values are not interchangeable with clean-FID/TTUR scores.", "",
-              "**No further experiments or training are scheduled.** No test images were used for metric-based selection. The user-edited final report is preserved as `hw3_ddpm_overleaf.zip` at the repository root.", "",
+              "**No further experiments or training are scheduled.** No test images were used for metric-based selection. The user-edited final report is preserved as `report/hw3_ddpm_overleaf.zip`.", "",
               "## Reproducibility and source files", "",
               "- [All 19 comparison rows](experiment_results.csv), [13 unique evaluations](unique_evaluations.csv), and [source hashes / asset manifest](experiment_summary_manifest.json).",
               "- [Efficiency configuration and checkpoint identity](stages/3G/selection.json); original baseline is `configs/baseline_64.json`.",
@@ -254,10 +255,10 @@ def markdown_summary(rows):
               "- Inception weight SHA256: `0cc3c7bd75056d25e46cba549dc184522069b81e9787eff6df84f397bd52a5ef`.",
               "- Final-model training code: `aff1350`; DSMLP Python 3.11.9, torch 2.9.1+cu128, torchvision 0.24.1+cu128, Ignite 0.5.5, CUDA 12.8.",
               "- Raw run configs, checkpoints, sample manifests/PNGs, CSV losses and per-stage review remain under `runs/stage3/` and original persistent run paths. The baseline and selected checkpoint hashes are preserved in their selection records.",
-              "- Regenerate tables/plots locally: `python -m histoddpm.summarize`. Summary metrics use tracked CSV inputs; sample/loss figures additionally require the saved run grids/logs. The command performs no training or metric computation.",
+              "- Regenerate tables/plots locally: `python scripts/summarize_results.py`. Summary metrics use tracked CSV inputs; sample/loss figures additionally require the saved run grids/logs. The command performs no training or metric computation.",
               "- Regenerated analysis exports stay under `runs/analysis/experiment_summary/` and its ZIP; no separate report-assets folder is needed.", ""]
     text = "\n".join(lines)
-    (VALIDATION/"experiment_summary.md").write_text(text, encoding="utf-8")
+    (RESULTS/"experiment_summary.md").write_text(text, encoding="utf-8")
     export_text = text.replace("figures/", "").replace("stages/3G/selection.json", "selected_model.json")
     for stage in STAGES:
         export_text = export_text.replace(f"stages/{stage}/results.csv", f"stage3{stage[-1].lower()}_results.csv")
@@ -265,27 +266,29 @@ def markdown_summary(rows):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.parse_args()
     FIGURES.mkdir(exist_ok=True); ASSETS.mkdir(parents=True, exist_ok=True)
     rows, unique = collect()
-    write_csv(VALIDATION/"experiment_results.csv", rows)
-    write_csv(VALIDATION/"unique_evaluations.csv", unique)
+    write_csv(RESULTS/"experiment_results.csv", rows)
+    write_csv(RESULTS/"unique_evaluations.csv", unique)
     overview(rows, "fid"); overview(rows, "inception_score"); progression(rows); tradeoff(rows)
     missing = loss_and_samples()
     markdown_summary(rows)
     source_hashes = {str(p.relative_to(ROOT)).replace("\\", "/"): hashlib.sha256(p.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
-                     for p in sorted((VALIDATION/"stages").glob("3*/results.csv"))}
+                     for p in sorted((RESULTS/"stages").glob("3*/results.csv"))}
     manifest = dict(trained_configurations=11, unique_evaluated_checkpoints=13,
                     comparison_rows_with_reused_controls=19, evaluated_images_per_checkpoint=1000,
                     source_csv_sha256=source_hashes, hash_text_normalization="UTF-8 with LF newlines",
                     removed_stage="3H: batch-size tuning; user ended experiments",
-                    selected_configuration="validation/stages/3G/selection.json", test_metrics_computed=False,
-                    missing_optional_assets=missing, regenerate="python -m histoddpm.summarize")
-    (VALIDATION/"experiment_summary_manifest.json").write_text(json.dumps(manifest, indent=2)+"\n")
-    for path in list(FIGURES.glob("*"))+[VALIDATION/"experiment_results.csv", VALIDATION/"unique_evaluations.csv", VALIDATION/"experiment_summary_manifest.json"]:
+                    selected_configuration="results/stages/3G/selection.json", test_metrics_computed=False,
+                    missing_optional_assets=missing, regenerate="python scripts/summarize_results.py")
+    (RESULTS/"experiment_summary_manifest.json").write_text(json.dumps(manifest, indent=2)+"\n")
+    for path in list(FIGURES.glob("*"))+[RESULTS/"experiment_results.csv", RESULTS/"unique_evaluations.csv", RESULTS/"experiment_summary_manifest.json"]:
         shutil.copy2(path, ASSETS/path.name)
     for stage in STAGES:
-        shutil.copy2(VALIDATION/"stages"/stage/"results.csv", ASSETS/f"stage3{stage[-1].lower()}_results.csv")
-    shutil.copy2(VALIDATION/"stages/3G/selection.json", ASSETS/"selected_model.json")
+        shutil.copy2(RESULTS/"stages"/stage/"results.csv", ASSETS/f"stage3{stage[-1].lower()}_results.csv")
+    shutil.copy2(RESULTS/"stages/3G/selection.json", ASSETS/"selected_model.json")
     shutil.copy2(ROOT/"configs/baseline_64.json", ASSETS/"baseline_config.json")
     with zipfile.ZipFile(ASSETS.with_suffix(".zip"), "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in sorted(ASSETS.rglob("*")):

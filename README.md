@@ -4,26 +4,23 @@ ECE 285 homework implementing [Ho et al. (2020)](https://arxiv.org/abs/2006.1123
 train an unconditional diffusion model on histopathology patches, generate images,
 and evaluate them with FID and Inception Score using [PyTorch-Ignite](https://pytorch-ignite.ai/blog/gan-evaluation-with-fid-and-is/).
 
-**Status:** experiments are stopped. The user-edited final report is
-[hw3_ddpm_overleaf.zip](hw3_ddpm_overleaf.zip), preserved at the repository root.
-The commands below document how to reproduce the workflow; they do not run automatically.
-
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `histoddpm/` | Dataset loading, U-Net, diffusion, training, sampling, evaluation and experiment scripts |
+| `src/histoddpm/` | Implementation: dataset, U-Net, diffusion, training, evaluation and experiment logic |
+| `scripts/` | Commands to run: train, generate, evaluate, analyze, prepare data and run tests |
 | `configs/` | Baseline and initial experiment settings |
 | `tests/` | Component, resume, metric and experiment-orchestration tests |
 | `data/` | Split lists and dataset audit; image files/downloads are local and ignored by Git |
 | `runs/` | Local run outputs, checkpoints, logs and generated images; ignored by Git |
-| `validation/` | Committed results: overview, tables, figures, per-stage records and verification |
+| `results/` | Committed results: overview, tables, figures, per-stage records and verification |
 | `docs/` | Historical roadmap, DSMLP run log and local verification notes |
-| `hw3_ddpm_overleaf.zip` | Final edited report source and figures for Overleaf |
+| `report/` | Your final edited PDF and Overleaf ZIP; kept unchanged |
 
 ## 1. Set up the environment
 
-Run from the repository root. Training uses a CUDA GPU; the completed runs used the
+Run the scripts from the repository root. Training uses a CUDA GPU; the completed runs used the
 DSMLP medium-GPU environment with 8 CPUs and 16 GiB RAM. Reuse its compatible PyTorch/torchvision installation.
 
 ```bash
@@ -38,9 +35,9 @@ Use the [Kaggle Histopathology collection](https://www.kaggle.com/datasets/rushi
 under `data/histopathology/`; otherwise use the download helper.
 
 ```bash
-python -m histoddpm.download_data       # only if the images are missing
-python -m histoddpm.data --verify
-python -m unittest discover -s tests -v
+python scripts/download_data.py       # only if the images are missing
+python scripts/prepare_data.py --verify
+python scripts/run_tests.py
 ```
 
 The fixed split is **4,143 train / 518 validation / 518 test** (seed 42).
@@ -54,14 +51,14 @@ batch 32, dropout 0.1, EMA 0.999, and 10,000 optimizer updates.
 Use a new output directory to preserve the completed experiments.
 
 ```bash
-python -m histoddpm.preflight --config configs/baseline_64.json --output runs/preflight.json
-python -m histoddpm.train --config configs/baseline_64.json --output runs/my_baseline
+python scripts/preflight.py --config configs/baseline_64.json --output runs/preflight.json
+python scripts/train.py --config configs/baseline_64.json --output runs/my_baseline
 ```
 
 To resume an interrupted run, use the same configuration and directory:
 
 ```bash
-python -m histoddpm.train --config configs/baseline_64.json --output runs/my_baseline \
+python scripts/train.py --config configs/baseline_64.json --output runs/my_baseline \
   --resume runs/my_baseline/checkpoints/latest.pt
 ```
 
@@ -70,9 +67,9 @@ Each run saves its config, environment, loss CSV, training summary, and resumabl
 ## 4. Generate images and compute metrics
 
 ```bash
-python -m histoddpm.sample --checkpoint runs/my_baseline/checkpoints/step_010000.pt \
+python scripts/generate.py --checkpoint runs/my_baseline/checkpoints/step_010000.pt \
   --output runs/my_baseline/generated_010000 --count 1000 --batch-size 16 --seed 2027
-python -m histoddpm.evaluate --generated runs/my_baseline/generated_010000 \
+python scripts/evaluate.py --generated runs/my_baseline/generated_010000 \
   --split validation --output runs/my_baseline/scores_010000.json
 ```
 
@@ -83,11 +80,11 @@ Reported scores are validation estimates; test images were not scored.
 
 ## 5. Inspect the completed results
 
-Start with the [experiment overview](validation/experiment_summary.md) or
-[result index](validation/README.md). There are **13 completed checkpoint evaluations**
+Start with the [experiment overview](results/experiment_summary.md) or
+[result index](results/README.md). There are **13 completed checkpoint evaluations**
 across training duration, learning rate, resolution, noise schedule, capacity, dropout and diffusion length.
 
-| Model | Validation FID ? | IS ? | Generate 1,000 images |
+| Model | Validation FID (lower is better) | IS (higher is better) | Generate 1,000 images |
 | --- | ---: | ---: | ---: |
 | Baseline: dropout 0.1, T=1000 | 147.13 | 3.2466 | 21.41 min |
 | Lowest observed FID: dropout 0, T=1000 | **142.58** | **3.3184** | 20.22 min |
@@ -100,11 +97,11 @@ are uncertain, and ImageNet metrics do not establish clinical validity.
 To recreate analysis from saved outputs:
 
 ```bash
-python -m histoddpm.analyze --run runs/my_baseline --output runs/analysis/my_baseline
-python -m histoddpm.summarize
+python scripts/analyze.py --run runs/my_baseline --output runs/analysis/my_baseline
+python scripts/summarize_results.py
 ```
 
 The summary script reads saved stage tables and optional run logs/grids. It performs no
 training or metric evaluation; generated bundles stay under `runs/analysis/`.
-Stage-specific experiment drivers remain in `histoddpm/` for reproducibility.
+Historical experiment drivers can be selected with `python scripts/run_experiment.py --help`.
 See [the historical roadmap](docs/plan.md) for their original settings and decisions.

@@ -1,0 +1,21 @@
+{
+  "trained_configurations": 11,
+  "unique_evaluated_checkpoints": 13,
+  "comparison_rows_with_reused_controls": 19,
+  "evaluated_images_per_checkpoint": 1000,
+  "source_csv_sha256": {
+    "results/stages/3A/results.csv": "5a5bcbd7233ac4c088a9b448201f405989b4a1dc97c01b1a3d91e9ca927a0c5f",
+    "results/stages/3B/results.csv": "2363ac4c41af3a9e29814f14c9b36e2ff6f42868e8818b02ba2afc744a559a06",
+    "results/stages/3C/results.csv": "e7ac0cef5a0723d26a913ea750c058ef6ae29a014dc67eaf75bea1a884092bfe",
+    "results/stages/3D/results.csv": "bb5764594f8700982c12cd18de73fe5f10cc5078192b365c237d2b263dd720ac",
+    "results/stages/3E/results.csv": "ae22751bca9670afbafd6c4eb6bc24f150a9182799aa84e5d8a3dd0485456649",
+    "results/stages/3F/results.csv": "e77fceaf2fe6d26e9bc1ff7992451cf353aa53a1f0f351d80419d6501f17e23a",
+    "results/stages/3G/results.csv": "2f6c5d9a22725b2bb64a5e26c4d1b2931432ef126d58e923e703fa4494551674"
+  },
+  "hash_text_normalization": "UTF-8 with LF newlines",
+  "removed_stage": "3H: batch-size tuning; user ended experiments",
+  "selected_configuration": "results/stages/3G/selection.json",
+  "test_metrics_computed": false,
+  "missing_optional_assets": [],
+  "regenerate": "python scripts/summarize_results.py"
+}

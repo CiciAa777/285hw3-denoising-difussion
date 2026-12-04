@@ -2,27 +2,27 @@
 
 This directory contains versioned scientific results and verification records, not dataset images.
 No experiments are currently running. The final edited report remains in the
-[root Overleaf ZIP](../hw3_ddpm_overleaf.zip).
+[report Overleaf ZIP](../report/hw3_ddpm_overleaf.zip).
 
 ## Start here
 
 - [Experiment overview](experiment_summary.md): settings, outcomes, selection decisions and limitations.
 - [All comparison rows](experiment_results.csv): 19 rows, including reused controls.
 - [Unique evaluations](unique_evaluations.csv): 13 distinct evaluated checkpoints.
-- [Figures](figures/): loss curves, progression, FID/IS overviews, quality/cost and generated samples.
+- [Figures](figures): loss curves, progression, FID/IS overviews, quality/cost and generated samples.
 - [Source manifest](experiment_summary_manifest.json): source-table hashes and metric scope.
 
 ## Per-stage records
 
 | Folder | Comparison |
 | --- | --- |
-| [3A](stages/3A/) | Baseline at 2k, 5k and 10k updates |
-| [3B](stages/3B/) | Learning-rate screening at matched 2k updates |
-| [3C](stages/3C/) | 64 vs 128 pixel resolution |
-| [3D](stages/3D/) | Linear vs cosine noise schedule |
-| [3E](stages/3E/) | U-Net base channels 32 / 64 / 128 |
-| [3F](stages/3F/) | Dropout 0 / 0.1 / 0.2 |
-| [3G](stages/3G/) | Diffusion length T=250 / 500 / 1000 |
+| [3A](stages/3A) | Baseline at 2k, 5k and 10k updates |
+| [3B](stages/3B) | Learning-rate screening at matched 2k updates |
+| [3C](stages/3C) | 64 vs 128 pixel resolution |
+| [3D](stages/3D) | Linear vs cosine noise schedule |
+| [3E](stages/3E) | U-Net base channels 32 / 64 / 128 |
+| [3F](stages/3F) | Dropout 0 / 0.1 / 0.2 |
+| [3G](stages/3G) | Diffusion length T=250 / 500 / 1000 |
 
 Stage folders preserve their result CSVs and available analysis, selections, launch and
 preflight records. [The shared 3A/3B notes](stages/3A_3B_results.md) explain the original
