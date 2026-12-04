@@ -371,3 +371,6 @@ kubectl get pod xix015-hw3-followup
 cat /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/stage3/followup/status.json
 tail -n 2 /dsmlp/workspaces-fs05/ECE285_FA26_002/home/xix015/285hw3-denoising-difussion/runs/lr_4e-4/losses.csv
 ```
+
+
+**Follow-up stopped at the user's request, December 3 at 21:21 PST.** The running `xix015-hw3-followup` pod was deleted and its remaining R2-R4 stages cancelled. LR4e-4 training reached 10k, but sampling stopped at 288/1,000; no 10k FID/IS exists. Completed original results and all scientific evidence are preserved. No homework GPU pod remains. The two-page report draft uses only the original 13 completed validation evaluations; full editable source/figures are under `report/`, with PDF and standalone Overleaf ZIP under `output/pdf/`. See [stop record](followup_stop.json) and [report checks](report_checks.json).

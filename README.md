@@ -309,3 +309,17 @@ The original 2k LR evidence is preserved before extension. Fresh trials retain o
 checkpoints for storage. The worker stops for final grid review; it does not run 3H or test evaluation.
 See `validation/followup_authorization.json` and the updated plan; the older overview remains
 a first-round snapshot until follow-up results are reviewed.
+
+
+## Report draft - current deliverable
+
+All GPU work was stopped at the user's request; the follow-up's remaining stages are cancelled.
+The two-page draft follows the supplied HW2 NeurIPS 2024 format. Open `report/main.tex`
+for editable text and `report/tables/results.tex` for the score table. The compiled PDF is
+`output/pdf/hw3_ddpm_histopathology.pdf`; upload `output/pdf/hw3_ddpm_overleaf.zip` as a
+new Overleaf project and select `main.tex` with pdfLaTeX. Every compilation input is bundled.
+
+The report includes only 13 completed validation evaluations. The LR4e-4 10k follow-up
+has no FID/IS because sampling was cancelled; it is not included as a scored model.
+See `validation/followup_stop.json`, `validation/report_checks.json`, and `report/README.md`.
+Do not restart historical experiment commands unless the user requests new work.

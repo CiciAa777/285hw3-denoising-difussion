@@ -1,4 +1,4 @@
-> **First-round snapshot.** The user has since authorized threshold-free follow-up R1-R4. See [authorization](followup_authorization.json) and [current plan](../plan.md). Earlier scores remain valid; final model selection is reopened.
+> **Completed-results snapshot.** The follow-up was subsequently stopped by the user during generation. No new scores were computed; the 13 evaluations below remain the report evidence. See [stop record](followup_stop.json) and [report source](../report/main.tex).
 
 # DDPM histopathology: completed experiment overview
 

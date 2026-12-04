@@ -4,10 +4,10 @@
 | --- | --- | --- |
 | 1. Implement baseline - complete | Build and test the data pipeline, DDPM, U-Net, training, and sampling | Working small-scale run and explicit baseline configuration |
 | 2. Train and evaluate - complete | Train the 64 x 64 baseline; log losses, save models, generate images, compute metrics | Checkpoints, loss curves, 1,000 generated images, validation FID/IS |
-| 3. Tune sequentially - 3A-3G complete; follow-up running | Confirm LR, capacity, dropout and T without a percentage cutoff | Validated configuration after each stage, comparison tables/grids, quality and compute analysis |
-| 4. Prepare report results | Freeze model choices, compute final test scores, collect figures and experiment notes | Results package ready for a two-page NeurIPS report; no report document required |
+| 3. Tune sequentially - complete; follow-up stopped | Preserve completed results; no more GPU experiments | Validated configuration after each stage, comparison tables/grids, quality and compute analysis |
+| 4. Draft report - complete for review | Use completed validation results and generated samples; match supplied HW2 style | Two-page PDF, editable main.tex and standalone Overleaf ZIP |
 
-**Status, December 3, 2026:** **3A-3G are complete. The user has now reopened training for a threshold-free follow-up (R1-R4) on the existing DSMLP medium GPU. **It is now running** as `xix015-hw3-followup`; LR 4e-4 was verified at **2,106 updates / 10k** at 21:04 PST. **53 local/server tests**, the synced storage probe and GPU preflight passed.** Confirm the previously promising settings at matched 10k budgets and carry the lowest observed validation FID forward. The old 5% rule is historical, not a convention or a significance test. The prior T=500 efficiency model and dropout-0 nominal FID winner remain references. **3H remains removed.** See [follow-up authorization](validation/followup_authorization.json) and the new checklist below.
+**Status, December 3, 2026:** **All GPU experiments are stopped at the user's request.** The follow-up pod was removed; R2-R4 are cancelled. LR 4e-4 reached 10k updates, but generation stopped at **288/1,000** and no 10k FID/IS was computed. The report uses the **13 completed evaluations** from 3A-3G. A **two-page NeurIPS 2024 PDF and complete Overleaf LaTeX package** are now drafted and checked. Best observed FID remains **142.5845 (dropout 0, T=1000)**; T=500 is an efficiency alternative. No further training, generation or test evaluation is scheduled.
 
 | Execution order | Current work / next action |
 | --- | --- |
@@ -22,7 +22,7 @@
 | Complete: 3F | Dropout 0/0.1/0.2 FID **142.58 / 147.13 / 146.11**, IS **3.3184 / 3.2466 / 3.3093**. Native grids reviewed; retain 0.1 under the small-difference rule, explicitly recording 0 as nominal winner. |
 | Complete: 3G | T=250/500/1000 FID **152.60 / 143.84 / 147.13**, IS **3.5391 / 3.2499 / 3.2466**. Select **T=500**: comparable native detail, lowest observed FID, **2.12x** faster sampling than T=1000. |
 
-Raw worker records are preserved; each stage's `post_run_review.json` records the subsequent review. **3G completed at 14:43 PST on December 3**; all grids were reviewed and `best_after_3G.json` selects **T=500**, separate from optimizer-update counts. The first-round worker finished. The separately authorized follow-up is running; batch-size tuning remains removed.
+Raw worker records are preserved; each stage's `post_run_review.json` records the subsequent review. **3G completed at 14:43 PST on December 3**; all grids were reviewed and `best_after_3G.json` selects **T=500**, separate from optimizer-update counts. The first-round worker finished. The follow-up was stopped by the user during R1 generation; remaining stages are cancelled and batch-size tuning remains removed.
 
 **Verified data:** reuse `data/histopathology/`: **5,179 PNG images, all 256 x 256 RGB**, all successfully decoded, with no exact file or decoded-pixel duplicates. The images occupy 527,968,015 bytes (about 504 MiB). Patient/slide identities and diagnostic labels are not established. Existing [audit](data/inspection/dataset_audit.json), [manifest](data/inspection/dataset_manifest.json), and [contact sheet](data/inspection/real_image_contact_sheet.png) document the completed inspection. No further dataset download or repeated inspection is planned. [Dataset source](https://www.kaggle.com/datasets/rushilprajapati/data-final).
 
@@ -241,39 +241,37 @@ This preserves the T=1000 reference and matches terminal SNR across T. Check pos
 - [x] Prepare the consolidated results table and overview plots for review: `validation/experiment_summary.md`, `validation/experiment_results.csv`, `validation/figures/` and `report_assets/experiment_summary/`.
 
 
-## Follow-up - matched-budget confirmation without a percentage cutoff
+## Follow-up - stopped by user
 
-Only the named factor changes at each step. Use the incoming lowest observed **validation FID**; save IS, fixed native grids and compute alongside it. No 5% gain rule or IS-ratio gate is used. Final selection requires grid review; single-seed score differences are not significance claims.
+The threshold-free follow-up was launched, then stopped at the user's request before any new metric evaluation completed. Original completed 3A-3G results remain intact.
 
-| Stage | Comparison | Action / deliverable |
-| --- | --- | --- |
-| [ ] R1 - running | LR **2e-4 vs 4e-4**, both **10k** | Reuse baseline; resume the original 4e-4 checkpoint from 2k with optimizer/EMA/scaler/RNG/config intact. Preserve original 2k evidence. Generate 1,000 images, evaluate, select lowest observed FID. |
-| [ ] R2 | Base channels **64 vs 128** | Start with R1's selected LR. Fix time embedding 64 -> 256; reuse the earlier large model only if its full config matches, otherwise train fresh to 10k. |
-| [ ] R3 | Dropout **0.1 vs 0** | Start from R2's selected full config. Reuse a compatible saved trial or train fresh to 10k. Carry the lower observed FID. |
-| [ ] R4 | **T=1000 vs 500** | Start from R3's selected config. Rediscretize the same finite reference noise curve; train each changed T separately to 10k and compare full-chain generation. |
+| Stage | Final status |
+| --- | --- |
+| R1: LR 4e-4 confirmation | Training reached 10k; **288/1,000** images generated before cancellation. **10k FID/IS uncomputed**, excluded from report results. Original completed 2k evaluation remains valid. |
+| R2: Capacity | Cancelled before execution. |
+| R3: Dropout | Cancelled before execution. |
+| R4: Timesteps | Cancelled before execution. |
 
-- [x] Prepare resumable orchestration and tests for threshold-free ranking, exact config reuse and carrying small improvements forward.
-- [x] Pass **53 local/server tests**, a 64 MiB write/fsync probe and R1 preflight on the original Blackwell MIG medium GPU; **0.0756 s/update**, **1.11 GiB** peak allocation, microbatch 16 / accumulation 2. Verify exact-resume training at update **2,106**. Original 2k hash is unchanged and evidence archived; see `validation/followup_launch.json`.
-- [ ] Keep batch **32**, resolution **64**, linear reference schedule, EMA **0.999**, training seed **2026**, sample seed **2027**, batch **16**, FID **518/518**, IS **1,000** and feature preprocessing fixed.
-- [ ] Save configs, checkpoints, loss curves, 2k stability previews, 1,000-image evaluations, comparisons/decisions, runtime and checkpoint identities under `runs/stage3/followup/`.
-- [ ] Retain final/current checkpoints for fresh runs; keep the original LR 2k and all earlier completed-stage results. Compare against original baseline, prior dropout-0 FID winner and prior T=500 efficiency model.
-- [ ] Review grids and all validation results; freeze final model and update summary/report assets. Do not use test metrics to choose settings.
+- [x] Remove the active GPU pod and stop its serial worker; no queued comparisons remain.
+- [x] Preserve original checkpoints, completed samples/metrics and pre-extension 2k evidence.
+- [x] Record cancellation in `validation/followup_stop.json` and runtime status.
+- [x] Exclude uncomputed scores and untested combined configurations from the report.
 
-The follow-up may take several GPU hours if all four candidates require training. Reusing completed trials is preferred when scientifically identical. No new batch-size study is included.
+No additional training, generation or metric evaluation is planned. The report can use the already generated 1,000-image sets from the baseline, dropout-0 model and T=500 model.
 
-## Stage 4 - Results ready for a two-page NeurIPS report
+## Stage 4 - Two-page NeurIPS report draft
 
-**Prepare the evidence package only. Writing, typesetting, or compiling the report is outside this stage's requested scope.**
+The user explicitly requested a report draft, superseding the earlier assets-only scope. Use the supplied HW2 LaTeX's NeurIPS 2024 style, ruled title, author **Xiyin Xu**, concise setup/results tables, loss curves and generated-image examples.
 
-- [ ] After follow-up model selection is frozen, final held-out evaluation remains pending: evaluate the **original baseline and final selected model** on test data: **FID (518 real / 518 fake)** and IS on 1,000 freshly generated images per model, using the fixed protocol, final seed 2028, and each model's full T-step sampler. Both existing models already match 10k updates / 320,000 presentations. Do not tune from these test scores.
-- [x] Collect baseline/selected loss curves, progression curves, FID/IS comparison plots, the sampling-cost plot and fixed generated-image panels under `report_assets/experiment_summary/`.
-- [ ] Add a clearly identified real-image reference panel and choose the subset of figures for two-column use.
-- [x] Export all 19 comparison rows (13 unique evaluations), the cumulative ledger and baseline-versus-selected validation table; distinguish validation from pending test evaluation and completed from unrun trials.
-- [x] Prepare concise notes covering the method, training setup, baseline behavior, progression, resolution details, sequential tuning decisions, and limitations. Identify the most useful figures for two NeurIPS pages: method/setup, results/figures, and brief discussion/references.
-- [x] Record limitations: 64-pixel detail loss, small 518-image FID reference and rank-deficient feature covariance, ImageNet-to-histology domain mismatch, unknown patient grouping, and single-seed uncertainty. Avoid clinical-validity claims or comparisons with incompatible FID implementations.
-- [x] Include reproducibility essentials: code/config version, split identity, seeds, package/weight versions, GPU, checkpoint selection, update count, sampler settings, metric preprocessing, and commands needed to regenerate outputs. Link Ho et al., the dataset, and the assigned Ignite source.
+- [x] Draft `report/main.tex` with model/DDPM objective, hyperparameters, training/validation loss curves, all **13 completed** checkpoint scores, generated examples, limitations and references.
+- [x] Label all FID/IS as **validation estimates**; reserved test scores remain uncomputed. Identify dropout 0 as FID leader and T=500 as a speed/quality alternative.
+- [x] Include the unmodified `neurips_2024.sty`, editable results table, all figures and supporting CSVs.
+- [x] Compile and visually inspect **exactly two pages**, including references, with no font, reference or overfull-box warnings.
+- [x] Compile the extracted Overleaf ZIP independently to two pages; verify required inputs and archive integrity.
+- [x] Deliver `output/pdf/hw3_ddpm_histopathology.pdf` and `output/pdf/hw3_ddpm_overleaf.zip`; full editable source remains in `report/`.
+- [ ] User reviews/edits the draft and submits the PDF to Gradescope.
 
-**Stage 4 acceptance:** all figures, raw curves, scores, configurations, and experiment notes are collected and traceable to saved runs. No report PDF is required.
+Verification and data provenance are recorded in `validation/report_checks.json`. No report upload or submission has been performed.
 
 ## Appendix - Minimal DSMLP setup
 

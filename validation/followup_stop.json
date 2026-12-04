@@ -1,0 +1,18 @@
+{
+  "status": "stopped_by_user",
+  "stopped_at_utc": "2026-12-04T05:23:37.917122+00:00",
+  "last_phase": "sampling",
+  "last_comparison": "R1",
+  "training_completed_updates": 10000,
+  "generated_images_before_stop": 288,
+  "evaluation_completed": false,
+  "remaining_stages_cancelled": [
+    "R2",
+    "R3",
+    "R4"
+  ],
+  "pod_removed": "xix015-hw3-followup",
+  "completed_results_preserved": true,
+  "reason": "User requested stop/clear experiments and draft the two-page report.",
+  "test_split_used": false
+}

@@ -13,6 +13,12 @@ dist/
 /data/inspection/contact_sheet_selection.json
 /runs/
 /report_assets/
+/tmp/
+/report/build/
+/output/pdf/compile_*.log
+/output/pdf/*.aux
+/output/pdf/*.log
+/output/pdf/*.out
 *.pt
 *.pth
 .env
